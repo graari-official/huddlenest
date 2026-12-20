@@ -30,7 +30,7 @@ export function Root() {
     return () => window.removeEventListener('fh-signed-out', h);
   }, [boot]);
 
-  if (boot.isLoading) return <div className="grid h-full place-items-center"><img src="/icon.svg" alt="Loading" className="size-16 animate-pulse rounded-2xl" /></div>;
+  if (boot.isLoading) return <div className="grid h-full place-items-center"><img src="/icon-line.svg" alt="Loading" className="size-16 animate-pulse rounded-2xl" /></div>;
   if (boot.error || !boot.data) {
     return (
       <div className="grid h-full place-items-center p-6 text-center">
@@ -133,7 +133,7 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
       <QuestParty />
       {/* Desktop / tablet: side rail */}
       <nav className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-bg p-3 md:flex" aria-label="Main">
-        <div className="mb-5 flex items-center gap-2.5 px-2 pt-2"><img src="/icon.svg" alt="" className="size-8 rounded-lg" /><span className="truncate font-semibold tracking-tight">{ctx.familyName}</span></div>
+        <div className="mb-5 flex items-center gap-2.5 px-2 pt-2"><img src="/icon-line.svg" alt="" className="size-8 rounded-lg" /><span className="truncate font-semibold tracking-tight">{ctx.familyName}</span></div>
         <SideMenu groups={sideGroups(isParent, boardUnread, inboxN, kidsNew)} tab={view} />
         <button onClick={() => setMeOpen(true)} className="mt-auto flex items-center gap-3 rounded-xl p-2 text-left hover:bg-sunk">
           <Avatar m={me} size={40} /><span className="min-w-0"><span className="block truncate font-semibold">{me.name}</span><span className="text-xs font-medium text-muted">Switch person</span></span>
@@ -142,7 +142,7 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
 
       {/* Phone: top bar */}
       <header className="safe-t sticky top-0 z-30 flex items-center gap-2 glass border-b border-line px-4 md:hidden">
-        <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
+        <img src="/icon-line.svg" alt="" className="size-8 rounded-lg" />
         <span className="min-w-0 flex-1 truncate py-3 font-semibold tracking-tight">{ctx.familyName}</span>
         {isParent && (
           <a href="#/inbox" aria-label={inboxN ? `Inbox, ${inboxN} to check` : 'Inbox'} className={cx('relative grid size-10 place-items-center rounded-full', view === 'inbox' ? 'text-ink' : 'text-muted')}>

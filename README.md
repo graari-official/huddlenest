@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/logo.svg" width="112" alt="Huddlenest logo: a house with a star"></p>
+<p align="center"><img src="docs/images/logo.svg" width="112" alt="Huddlenest logo: a thin-line house with a star"></p>
 <h1 align="center">Huddlenest</h1>
 <p align="center">by <a href="https://graari.com">Graari</a> · <a href="https://graari.com/huddlenest/">Website</a></p>
 <p align="center"><b>Your family's life belongs at home.</b><br>A private family planner that runs on your own computer,<br>with an AI helper made for kids and answerable to parents.</p>
