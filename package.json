@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
-    "hono": "^4.7.0",
+    "hono": "^5.0.3",
     "html-to-text": "^10.0.1",
     "imapflow": "^1.0.180",
     "mailparser": "^3.7.2",
