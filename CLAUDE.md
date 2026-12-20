@@ -17,7 +17,7 @@ Self-hosted family planner, **open source (public repo)**. See README.md for lay
   SQLite through `node:sqlite` (`server/db.ts`, schema + migrations array). Add a migration; never edit an applied one.
 - Web: `web/` React + Vite + Tailwind 4. `npm --prefix web run build` type-checks and builds.
 - Demo: `npm run demo` (`server/demo.ts`) runs the app with a made-up family in a temporary database. README screenshots (`docs/images/`) come from it: never take them from a real family's app.
-- Tests: `npm test` (on Node 22 add `--experimental-strip-types`). Keep permission and ledger tests passing.
+- Tests: `npm test` (on Node 22 add `--experimental-strip-types`). Keep permission and ledger tests passing. `npm run smoke` (after the web build, also in CI) starts the demo and calls the app and main API routes; add new read routes to `scripts/smoke.mjs`.
 - Deploy: `docker compose up -d --build` in this folder. Data in `data/hub.db`; back it up before schema changes.
 - Rules that must hold: every write is permission-checked on the server by role; stars only change through
   the ledger; no external network calls from the app except the configured IMAP host, the local AI and

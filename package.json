@@ -15,7 +15,8 @@
     "demo": "node server/demo.ts",
     "test": "node --test \"server/test/*.test.ts\" \"modules/*/test/*.test.ts\"",
     "typecheck": "tsc --noEmit -p server",
-    "build:web": "npm --prefix web run build"
+    "build:web": "npm --prefix web run build",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",

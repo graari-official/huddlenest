@@ -21,6 +21,8 @@ jobs:
       - run: npm test --prefix assistant
       - run: npm run typecheck
       - run: npm run build:web
+      - name: Smoke test (start the demo, call the pages and API)
+        run: npm run smoke
       - name: No private files committed
         run: node scripts/check-private.mjs --all
 
