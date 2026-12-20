@@ -128,7 +128,7 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone <this repo's URL> family-hub
+git clone https://github.com/livingmaybe/family-hub family-hub
 cd family-hub
 npm install && npm --prefix web install && npm run build:web
 npm run demo
@@ -148,7 +148,7 @@ If you use an agent such as Claude Code, Codex or Cursor on the computer that wi
 command before you approve it.
 
 ```text
-Set up Family Hub on this computer for my family. The code is at <this repo's URL>
+Set up Family Hub on this computer for my family. The code is at https://github.com/livingmaybe/family-hub
 
 Read README.md, docs/guide.md and .env.example first and follow them. Explain each step in plain words; I may not be technical.
 
@@ -176,7 +176,7 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone <this repo's URL> family-hub
+git clone https://github.com/livingmaybe/family-hub family-hub
 cd family-hub
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set at least APP_SECRET (the file explains each setting)

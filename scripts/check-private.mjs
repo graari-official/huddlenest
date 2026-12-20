@@ -8,6 +8,7 @@
 //    the repo folder. One word or phrase per line; blank lines and lines starting with # are ignored.
 //    With a denylist, the commit must also use a GitHub "noreply" address: the author's email is published too.
 //    Matching is case-insensitive and whole-word ("Sam" does not match "Samantha").
+//    One exception: this repo's own GitHub address (the "origin" remote), which is public once the repo is.
 //
 // Enable once per clone:  git config core.hooksPath .githooks
 // Check everything (not just the staged change):  node scripts/check-private.mjs --all
@@ -36,7 +37,11 @@ if (existsSync(listPath)) {
   const words = readFileSync(listPath, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const tests = words.map((w) => ({ w, re: new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}($|[^\\p{L}\\p{N}])`, 'iu') }));
-  const scan = (where, text) => {
+  let origin = '';
+  try { origin = /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(git('remote', 'get-url', 'origin').trim())?.[1] ?? ''; } catch { /* no origin */ }
+  const own = origin && new RegExp(`https://github\\.com/${esc(origin)}(?:\\.git)?(?![\\w.-]*[\\w-])`, 'gi');
+  const scan = (where, line) => {
+    const text = own ? line.replace(own, '') : line;
     for (const { w, re } of tests) if (re.test(text)) problems.push(`${where}: contains a denylisted word (${w.slice(0, 2)}…)`);
   };
   if (all) {
