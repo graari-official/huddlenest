@@ -21,7 +21,7 @@
     "@hono/node-server": "^2.1.13",
     "hono": "^5.0.3",
     "html-to-text": "^10.0.1",
-    "imapflow": "^1.0.180",
+    "imapflow": "^2.15.0",
     "mailparser": "^3.15.5",
     "unpdf": "^1.0.0",
     "web-push": "^4.0.0",
