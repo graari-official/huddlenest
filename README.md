@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/logo.svg" width="112" alt="Huddlenest logo: a house with a star"></p>
 <h1 align="center">Huddlenest</h1>
-<p align="center">by Graari</p>
-<p align="center"><b>One place for your family's days, on your own computer,<br>with an AI helper that is made for kids and answers to parents.</b></p>
+<p align="center">by <a href="https://graari.com">Graari</a> · <a href="https://graari.com/huddlenest/">Website</a></p>
+<p align="center"><b>Your family's life belongs at home.</b><br>A private family planner that runs on your own computer,<br>with an AI helper made for kids and answerable to parents.</p>
 
 Huddlenest is a free, open-source family planner you run at home: a shared calendar, chores and stars, lists, a family
-board, a kitchen display, and an assistant your children can safely ask anything. There is no account to create with
+board, a kitchen display, and an AI helper for your children, with you in the loop. There is no account to create with
 anyone, no ads, no tracking, and no company that holds your family's data.
 
 ![Three phones: a parent's day, the assistant explaining a fraction to a child with a picture, and a child's own page](docs/images/hero.png)
@@ -39,7 +39,7 @@ It runs as a restricted screen that belongs to nobody, so a visitor can't open y
 
 <p align="center"><img src="docs/images/kitchen.png" width="720" alt="Kitchen tablet showing today's events, each child's chores, the family quest and the shopping list"></p>
 
-## A safe first AI for kids
+## A first AI for kids, with you there
 
 Children will meet AI somewhere. Here it can be at home, with you in the loop.
 

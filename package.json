@@ -1,6 +1,9 @@
 {
   "name": "huddlenest",
   "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://graari.com/huddlenest/",
+  "repository": "github:graari-official/huddlenest",
   "private": true,
   "type": "module",
   "engines": {
