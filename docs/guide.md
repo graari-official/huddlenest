@@ -190,7 +190,8 @@ badge. The app is not a mail reader; it keeps only a short excerpt of each email
 
 ### Web search (optional)
 
-Parents can let the assistant look things up (weather, opening hours, news, prices) through a self-hosted
+A local model only knows what it learned in training, so without this it can't answer questions about today. With it,
+parents can let the assistant look things up (weather, opening hours, news, prices) through a self-hosted
 [SearXNG](https://github.com/searxng/searxng) container that ships in `docker-compose.yml`. The rules:
 
 - **Parents only by default.** Kids never search unless a parent turns on kids' search, which is limited to an
@@ -204,9 +205,18 @@ Parents can let the assistant look things up (weather, opening hours, news, pric
 - **Always visible.** An answer that used the web shows what was searched and the source links.
 - **Strict safe search** is always on.
 
-To enable: in `.env`, set `COMPOSE_PROFILES=search`, `SEARCH_URL=http://searxng:8080` and `SEARXNG_SECRET` (generation
-command in `.env.example`), run `docker compose up -d`, then
-turn on "Let parents' questions search the web" in More → AI management. The `searxng` container publishes no
+To turn it on:
+
+1. In `.env`, remove the `#` in front of `COMPOSE_PROFILES=search` and `SEARCH_URL=http://searxng:8080`, and set
+   `SEARXNG_SECRET` to a long random value (`.env.example` shows how to make one).
+2. Run `docker compose up -d`. The first time, it downloads the search container.
+3. In the app, as a parent, open More → AI management and turn on "Let parents' questions search the web".
+4. Ask something current, such as "What's the weather this weekend in Portland?". The answer shows its sources.
+
+Public search engines sometimes turn away automated searches. SearXNG asks several at once, so you usually still get
+results; if not, try again a little later.
+
+The `searxng` container publishes no
 ports; only the app can reach it. Without these settings the container isn't started and the toggle shows as
 unavailable. Config lives in `searxng/settings.yml`.
 

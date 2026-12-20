@@ -162,7 +162,10 @@ Read README.md, docs/guide.md and .env.example first and follow them. Explain ea
 5. Tell me the address to open, and where to find the setup code. I will create the parent account and all passwords myself.
 6. Then ask if I want the optional local AI. If yes, check this computer's graphics card, memory and free disk space, tell me
    honestly how well it will run, and follow "Local AI" in docs/guide.md. The model is a download of about 6 GB.
-7. Finish with a short summary: what you installed, where my data and backups are, and how to stop, start and update it.
+7. If I chose the local AI, ask if I also want web search, so it can answer questions about today's news, weather or
+   prices. Tell me that a short search phrase then leaves my house. If yes, follow "Web search" in docs/guide.md and tell
+   me which switch to turn on. Leave the separate kids' search off and tell me it exists.
+8. Finish with a short summary: what you installed, where my data and backups are, and how to stop, start and update it.
 
 Rules: never open or forward a port on my router or put this on the public internet. Never delete or overwrite an existing
 .env, data or backups folder. Don't use a cloud AI service for it. Ask me before you install software, use administrator
@@ -192,7 +195,10 @@ the two numbers in `.env` as `PUID` and `PGID`, and run `docker compose up -d` a
 2. Add everyone else in Settings → Family.
 3. Put it on your phones and the kitchen tablet: [Reaching it from phones](docs/guide.md#reaching-it-from-phones).
 4. Turn on the assistant (optional, about 6 GB to download): [Local AI, step by step](docs/guide.md#local-ai).
-5. Copy a backup somewhere else now and then: [Backups](docs/guide.md#backups-restore-and-upgrades).
+5. Add web search (optional, recommended with the assistant). A local model doesn't know today's news, weather or prices.
+   Huddlenest includes [SearXNG](https://github.com/searxng/searxng), a free search tool that runs on your computer and
+   needs no account: [Web search](docs/guide.md#web-search-optional).
+6. Copy a backup somewhere else now and then: [Backups](docs/guide.md#backups-restore-and-upgrades).
 
 **Never forward the port on your router.** Keep `data/` and `.env` out of cloud-synced folders such as OneDrive,
 Dropbox or iCloud: syncing a live database can damage it.
