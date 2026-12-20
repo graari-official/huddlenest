@@ -12,6 +12,8 @@ import { emailText } from './school.ts';
 const MAX_ATTEMPTS = 6;
 const MAX_BODY = 24_000;
 const WINDOW_DAYS = 45;
+const MAX_MAIL_BYTES = 10 * 1024 * 1024; // bigger emails are skipped without being downloaded
+const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
 export function mailConfig() {
   return {
@@ -53,7 +55,7 @@ async function pdfText(buf: Buffer): Promise<string> {
 
 async function bodyOf(mail: Awaited<ReturnType<typeof simpleParser>>): Promise<string> {
   let text = emailText(mail.text, mail.html);
-  for (const a of (mail.attachments || []).filter((a) => a.contentType === 'application/pdf').slice(0, 4)) {
+  for (const a of (mail.attachments || []).filter((a) => a.contentType === 'application/pdf' && a.content.length <= MAX_PDF_BYTES).slice(0, 4)) {
     const t = await pdfText(a.content);
     if (t) text += `\n\n[Attachment: ${a.filename ?? 'PDF'}]\n${t}`;
   }
@@ -72,20 +74,30 @@ async function fetchNew(): Promise<number> {
       const since = new Date(Date.now() - WINDOW_DAYS * 86400_000);
       const uids = (await imap.search({ since }, { uid: true })) || [];
       const fresh: number[] = [];
-      for await (const msg of imap.fetch(uids, { envelope: true, uid: true }, { uid: true })) {
+      for await (const msg of imap.fetch(uids, { envelope: true, uid: true, size: true }, { uid: true })) {
+        if ((msg.size ?? 0) > MAX_MAIL_BYTES) continue;
         const mid = msg.envelope?.messageId || `uid-${cfg.folder}-${msg.uid}`;
         if (!get('SELECT 1 FROM emails WHERE message_id=?', mid)) fresh.push(msg.uid);
       }
       for (const uid of fresh.slice(-60)) {
         const msg = await imap.fetchOne(String(uid), { source: true, envelope: true }, { uid: true });
-        if (!msg || !msg.source || msg.source.length > 25 * 1024 * 1024) continue;
-        const mail = await simpleParser(msg.source);
-        run(
-          'INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body) VALUES(?,?,?,?,?)',
-          mail.messageId || msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`,
-          (mail.subject || '(no subject)').slice(0, 300), (mail.from?.text || '').slice(0, 200),
-          (mail.date || new Date()).toISOString(), await bodyOf(mail));
-        added++;
+        if (!msg || !msg.source || msg.source.length > MAX_MAIL_BYTES) continue;
+        try {
+          const mail = await simpleParser(msg.source);
+          run(
+            'INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body) VALUES(?,?,?,?,?)',
+            mail.messageId || msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`,
+            (mail.subject || '(no subject)').slice(0, 300), (mail.from?.text || '').slice(0, 200),
+            (mail.date || new Date()).toISOString(), await bodyOf(mail));
+          added++;
+        } catch (err: any) {
+          // One email that cannot be read must not stop the rest, or be fetched again every time: note it and move on.
+          run(
+            `INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body,status,attempts,error) VALUES(?,?,?,?,'','failed',?,?)`,
+            msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`, (msg.envelope?.subject || '(no subject)').slice(0, 300),
+            (msg.envelope?.from?.[0]?.address || '').slice(0, 200), (msg.envelope?.date || new Date()).toISOString(),
+            MAX_ATTEMPTS, `This email could not be read: ${String(err?.message ?? err).slice(0, 200)}`);
+        }
       }
     } finally {
       lock.release();

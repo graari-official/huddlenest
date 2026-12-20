@@ -322,3 +322,16 @@ test('a sort that fails or makes no sense: a child is treated with care, an adul
     assert.equal((await a.chat({ speaker: adult, message: 'tell me something' })).flag, null);
   }
 });
+
+test('web search: when the model writes no search phrase, nothing is searched and the message never leaves', async () => {
+  const searches: string[] = [];
+  const provider = { search: async (q: string) => { searches.push(q); return []; } };
+  const f = fakeLLM({ route: () => ({ intent: 'chat', safety: 'ok', web: true }), query: '' });
+  const a = createAssistant({ place: 'a test app', llm: f.llm, search: { provider, allowed: () => true } });
+  const { events, emit } = collect();
+  const r = await a.chat({ speaker: adult, message: 'what time does the pool near Ava\'s school open on Sunday?', web: 'on' }, emit);
+  assert.equal(r.searched, false);
+  assert.deepEqual(searches, []);
+  assert.ok(!events.some((e) => e.type === 'sources'));
+  assert.ok(r.answer);
+});

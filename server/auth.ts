@@ -105,18 +105,35 @@ export const requireParent: MiddlewareHandler<Env> = async (c, next) => {
 export const isParent = (c: Ctx) => c.get('member').role === 'parent';
 
 // ---- Brute-force protection: 5 misses locks that key, doubling up to 15 minutes.
-const misses = new Map<string, { n: number; until: number }>();
-export function assertNotLocked(key: string) {
+// Misses are forgotten after a quiet half hour, so a few typos a week never add up to a lock.
+const FORGET_MS = 30 * 60_000;
+const misses = new Map<string, { n: number; until: number; last: number }>();
+function current(key: string, now = Date.now()) {
   const f = misses.get(key);
+  if (f && f.until <= now && now - f.last > FORGET_MS) {
+    misses.delete(key);
+    return undefined;
+  }
+  return f;
+}
+export function assertNotLocked(key: string) {
+  const f = current(key);
   if (f && f.until > Date.now()) {
     fail(429, `Too many tries. Wait ${Math.ceil((f.until - Date.now()) / 1000)} seconds and try again.`);
   }
 }
 export function recordMiss(key: string, threshold = 5) {
-  const f = misses.get(key) ?? { n: 0, until: 0 };
+  const now = Date.now();
+  const f = current(key, now) ?? { n: 0, until: 0, last: now };
   f.n++;
-  if (f.n >= threshold) f.until = Date.now() + Math.min(15 * 60_000, 30_000 * 2 ** (f.n - threshold));
+  f.last = now;
+  if (f.n >= threshold) f.until = now + Math.min(15 * 60_000, 30_000 * 2 ** (f.n - threshold));
   misses.set(key, f);
+  if (misses.size > 5000) for (const k of misses.keys()) current(k, now); // drop what has been forgotten
+}
+/** Test hook: moves every counted miss back in time, as if `ms` had passed. */
+export function ageMisses(ms: number) {
+  for (const f of misses.values()) { f.last -= ms; f.until -= ms; }
 }
 /**
  * Counts a guess BEFORE it is checked, so many guesses sent at the same moment cannot all slip past the lock while

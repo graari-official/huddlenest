@@ -1,4 +1,5 @@
-FROM node:24-alpine AS web
+# Base images are pinned by digest; Dependabot (.github/dependabot.yml) proposes updates.
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -7,7 +8,7 @@ COPY web ./
 COPY modules /src/modules
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./

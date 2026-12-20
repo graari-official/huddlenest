@@ -84,13 +84,17 @@ core.post('/login', async (c) => {
     : get<any>('SELECT * FROM members WHERE name=? AND archived=0', (b.name ?? '').trim());
   // A browser that no parent has signed in on can only be used by a parent.
   const allowed = m && (deviceId || m.role === 'parent');
-  if (allowed) countTry(`m:${m.id}`);
+  // On a paired device the lock is per person. A browser nobody has paired is counted by the name it typed, real
+  // or not: it cannot find out who is in the family from which names lock, and it cannot lock a parent out of
+  // the family's own devices.
+  const lockKey = deviceId ? (m ? `m:${m.id}` : null) : `name:${(b.name ?? '').trim().toLowerCase()}`;
+  if (lockKey) countTry(lockKey);
   const ok = allowed
     ? await verifySecret(b.secret, m.secret_hash)
     : (await hashSecret(b.secret), false); // spend the same time either way
   if (!ok) fail(401, m?.role === 'kid' && deviceId ? 'That PIN is not right' : 'That name or password is not right');
   forgive(ipKey, IP_TRIES);
-  clearMisses(`m:${m.id}`);
+  if (lockKey) clearMisses(lockKey);
   if (!deviceId && m.role === 'parent') deviceId = pairDevice(c, m.id);
   endSession(c);
   startSession(c, m.id, deviceId);

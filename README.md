@@ -17,7 +17,7 @@ anyone, no ads, no tracking, and no company that holds your family's data.
 | **Private** | Calendar, chats and children's data stay in one file on your computer. The AI runs there too. |
 | **Safe AI for kids** | Children get a patient helper that explains things. Parents see what was asked and set the rules. |
 
-[Try it with a made-up family](#try-it-with-a-made-up-family) · [Set it up for yours](#set-it-up-for-your-family) ([with your coding agent](#let-your-coding-agent-do-it)) · [How your data stays safe](#your-familys-data-stays-home) · [Guide](docs/guide.md)
+[Try it with a made-up family](#try-it-with-a-made-up-family) · [Set it up for yours](#set-it-up-for-your-family) ([with your coding agent](#let-your-coding-agent-do-it)) · [How your data stays safe](#your-familys-data-stays-home) · [Guide](docs/guide.md) · [How it's built](docs/architecture.md)
 
 ## Being a family, together
 
@@ -180,7 +180,7 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 git clone https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
-cp .env.example .env          # then edit .env: set at least APP_SECRET (the file explains each setting)
+cp .env.example .env          # then edit .env: set APP_SECRET, or it will not start (the file explains each setting)
 docker compose up -d --build
 docker compose logs --tail 30 # the first run prints the setup code
 ```
@@ -213,13 +213,16 @@ Back up `data/hub.db` before installing or updating one. How to write a module: 
 
 ## For developers
 
+[How Huddlenest is built](docs/architecture.md) has a diagram of the parts, who can do what, what is stored and every
+setting. In short:
+
 | Path | What |
 |---|---|
 | `server/` | API (Hono on Node 24, run directly from TypeScript). SQLite through `node:sqlite`. |
 | `web/` | The app (React, Vite, Tailwind), served by the API as static files. |
 | `assistant/` | The assistant engine: no dependencies, reusable in other apps ([README](assistant/README.md)). |
 | `modules/` | Optional modules, each cloned from its own repo ([README](modules/README.md)). |
-| `docs/` | The [guide](docs/guide.md) and the screenshots. |
+| `docs/` | The [guide](docs/guide.md), [how it's built](docs/architecture.md) and the screenshots. |
 
 ```sh
 npm install; npm --prefix web install

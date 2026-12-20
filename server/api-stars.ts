@@ -117,6 +117,8 @@ stars.post('/chores/:id/done', async (c) => {
   } else if (date > now || diffDays(now, date) > 14) fail(400, 'Pick a day in the last two weeks');
   const ch = get<any>('SELECT * FROM chores WHERE id=? AND archived=0', id) ?? fail(404, 'That chore is gone');
   if (!get('SELECT 1 FROM chore_members WHERE chore_id=? AND member_id=?', id, b.memberId)) fail(400, 'That chore is not theirs');
+  // A parent can tick any day (catching up); kids and the kitchen display only what is due today.
+  if (b.done && !isParent(c) && !isDue(ch, date)) fail(400, 'That chore is not for today');
   const period = periodFor(ch, date);
   tx(() => {
     const existing = get<any>('SELECT id FROM completions WHERE chore_id=? AND member_id=? AND period=?', id, b.memberId, period);

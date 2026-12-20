@@ -39,7 +39,11 @@ export function searxng(opts: { baseUrl: string; fetchFn?: (url: string, signal:
 }
 
 const QUERY_SCHEMA = { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string' } } };
-/** Turns the question into the short phrase a person would type into a search engine (the only thing that leaves). */
+/**
+ * Turns the question into the short phrase a person would type into a search engine (the only thing that leaves).
+ * Returns '' when the model gives no usable phrase: the caller then skips the search, so the person's own words
+ * are never sent out in its place.
+ */
 export async function writeSearchQuery(llm: LLM, message: string, turns: Turn[]): Promise<string> {
   const system = `You write the web search a person would type into a search engine, based on their latest message.
 Output only the search phrase as {"query": "..."}: 2 to 8 words, no punctuation, no quotes. Include the place and the date or day words from the question (for example "tomorrow" or "Sunday"). Use the earlier conversation only to fill in what a follow-up leaves out, such as the place or topic.
@@ -52,5 +56,5 @@ Leave out the names of family members and children unless the search truly needs
   } catch (e) {
     if (isOffline(e)) throw e;
   }
-  return message.replace(/\s+/g, ' ').trim().slice(0, 120);
+  return '';
 }
