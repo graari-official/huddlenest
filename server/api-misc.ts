@@ -51,13 +51,16 @@ misc.post('/lists/:id/items', async (c) => {
 misc.patch('/items/:id', async (c) => {
   const b = await body(c, z.object({ done: z.boolean().optional(), text: z.string().trim().min(1).max(120).optional() }));
   const id = idParam(c);
+  if (!get('SELECT 1 FROM list_items WHERE id=?', id)) fail(404, 'That item is gone');
   if (b.done !== undefined) run(`UPDATE list_items SET done=?, done_at=CASE WHEN ? THEN datetime('now') END WHERE id=?`, b.done ? 1 : 0, b.done ? 1 : 0, id);
   if (b.text) run('UPDATE list_items SET text=? WHERE id=?', b.text, id);
   emit('lists');
   return c.json({ ok: true });
 });
 misc.delete('/items/:id', (c) => {
-  run('DELETE FROM list_items WHERE id=?', idParam(c));
+  const id = idParam(c);
+  if (!get('SELECT 1 FROM list_items WHERE id=?', id)) fail(404, 'That item is gone');
+  run('DELETE FROM list_items WHERE id=?', id);
   emit('lists');
   return c.json({ ok: true });
 });
@@ -122,7 +125,9 @@ misc.delete('/messages/:id', (c) => {
 });
 misc.post('/messages/:id/pin', requireParent, async (c) => {
   const b = await body(c, z.object({ pinned: z.boolean() }));
-  run('UPDATE messages SET pinned=? WHERE id=?', b.pinned ? 1 : 0, idParam(c));
+  const id = idParam(c);
+  if (!get('SELECT 1 FROM messages WHERE id=?', id)) fail(404, 'That message is gone');
+  run('UPDATE messages SET pinned=? WHERE id=?', b.pinned ? 1 : 0, id);
   emit('messages');
   return c.json({ ok: true });
 });
