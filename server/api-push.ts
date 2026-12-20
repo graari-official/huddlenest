@@ -49,4 +49,4 @@ pushApi.put('/push/prefs', async (c) => {
 });
 
 pushApi.post('/push/test', async (c) =>
-  c.json({ sent: await notify([c.get('member').id], 'test', { title: 'Family Hub', body: 'Notifications are working 🎉', url: '/', tag: 'test' }) }));
+  c.json({ sent: await notify([c.get('member').id], 'test', { title: 'Huddlenest', body: 'Notifications are working 🎉', url: '/', tag: 'test' }) }));

@@ -29,12 +29,13 @@ export function feed(token: string, everyone: boolean): string | null {
     return who.length === 0 || who.includes(m.id);
   });
   const L: string[] = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Family Hub//EN', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Huddlenest//EN', 'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:${esc(everyone ? (getMeta('family.name') ?? 'Family') : `${m.name} · ${getMeta('family.name') ?? 'Family'}`)}`,
     `X-WR-TIMEZONE:${tz}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
   ];
   for (const e of rows) {
     const stamp = (e.updated_at as string).replace(/[-: ]/g, '').replace(/(\d{8})(\d{6})/, '$1T$2Z');
+    // '@family-hub' (the app's first name) stays: a new UID would look like a new event to subscribed calendars.
     L.push('BEGIN:VEVENT', `UID:event-${e.id}@family-hub`, `DTSTAMP:${stamp}`, `SUMMARY:${esc(e.title)}`);
     if (e.all_day) {
       L.push(`DTSTART;VALUE=DATE:${d(e.date)}`, `DTEND;VALUE=DATE:${d(addDays(e.end_date ?? e.date, 1))}`);

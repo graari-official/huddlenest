@@ -1,4 +1,4 @@
-# Family Hub guide
+# Huddlenest guide
 
 Setting up phones and tablets, the local AI, email, backups and upgrades. New here? Start with the [README](../README.md).
 
@@ -17,7 +17,7 @@ The container publishes port 3001 on every network interface of the computer, so
 `http://<LAN IP>:3001`. That plain-HTTP address is fine for a kitchen tablet, but browsers only allow
 notifications, the microphone and keep-screen-awake on **HTTPS**.
 
-**Never forward the port on your router.** Family Hub is designed for a private network, not the open internet.
+**Never forward the port on your router.** Huddlenest is designed for a private network, not the open internet.
 
 The easiest private HTTPS address is [Tailscale](https://tailscale.com) Serve. Install Tailscale on the server
 and on each phone, then on the server:
@@ -58,43 +58,43 @@ The planner works without this. Add it if you want **Ask**, quick-add ("Dentist 
 picked out of school emails.
 
 **What it is:** [Ollama](https://ollama.com) is a free program that runs an AI model on your own computer. You install it
-once, download one model (about 6 GB), and Family Hub talks to it. There is no account, no subscription and no API
+once, download one model (about 6 GB), and Huddlenest talks to it. There is no account, no subscription and no API
 key, and your family's questions stay on your computer.
 
-**What you need:** the computer that runs Family Hub, about 7 GB of free disk space, and ideally a graphics card with 5 GB
+**What you need:** the computer that runs Huddlenest, about 7 GB of free disk space, and ideally a graphics card with 5 GB
 or more of free memory, or an Apple Silicon Mac with 16 GB. Without one it still runs, using about 6 GB of ordinary
 memory, but answers can take a minute or more.
 
 ### Set it up with Ollama
 
-**1. Install Ollama** on the computer that runs Family Hub (not inside Docker).
+**1. Install Ollama** on the computer that runs Huddlenest (not inside Docker).
 
 - **Windows or Mac:** download it from [ollama.com/download](https://ollama.com/download), install it and open it once. Look
   for its icon near the clock (Windows) or in the menu bar (Mac).
 - **Linux:** follow [ollama.com/download/linux](https://ollama.com/download/linux), then do the
-  [extra Linux step](#linux-let-family-hub-reach-ollama) below.
+  [extra Linux step](#linux-let-huddlenest-reach-ollama) below.
 
-**2. Download the model.** Open a terminal (PowerShell on Windows, Terminal on a Mac) in the `family-hub` folder you cloned,
+**2. Download the model.** Open a terminal (PowerShell on Windows, Terminal on a Mac) in the `huddlenest` folder you cloned,
 and run these one at a time. The first one downloads about 6 GB.
 
 ```sh
 ollama pull gemma4:e4b-it-qat
-ollama create family-hub -f ollama/Modelfile
+ollama create huddlenest -f ollama/Modelfile
 ```
 
-The second command makes a copy named `family-hub` with enough room to read long emails. It takes a few seconds and almost
+The second command makes a copy named `huddlenest` with enough room to read long emails. It takes a few seconds and almost
 no extra space.
 
 **3. Check that it answers:**
 
 ```sh
-ollama run --think=false family-hub "Say hello to my family"
+ollama run --think=false huddlenest "Say hello to my family"
 ```
 
 You should see a short greeting. The first answer is slow, because the model is loading.
 
-**4. Connect Family Hub.** Sign in as a parent and open **More → AI management**. Under **Local AI** you should see a green dot and
-"Connected". Set **Model** to `family-hub` (the list may call it `family-hub:latest`) and press **Save and test**.
+**4. Connect Huddlenest.** Sign in as a parent and open **More → AI management**. Under **Local AI** you should see a green dot and
+"Connected". Set **Model** to `huddlenest` (the list may call it `huddlenest:latest`) and press **Save and test**.
 
 **5. Try it.** Open **Ask** and type "What's on this week?".
 
@@ -102,7 +102,7 @@ Keep Ollama running: it has to start again whenever the computer does. On Window
 is switched on in Task Manager → Startup apps. On a Mac, look in System Settings → General → Login Items. On Linux the
 installer sets it up as a service.
 
-### Linux: let Family Hub reach Ollama
+### Linux: let Huddlenest reach Ollama
 
 On Linux, Ollama only accepts connections from the computer itself, and a Docker container doesn't count. Run
 `sudo systemctl edit ollama.service`, add these lines and save:
@@ -131,16 +131,16 @@ Never forward port 11434 on your router.
 | What you see | What to do |
 |---|---|
 | "Nothing is answering at …" | Ollama isn't running: open it, then press **Save and test** again. On Linux, do the step above. |
-| Connected, but the list has no `family-hub` | Run the two commands in step 2 again, from the `family-hub` folder. `ollama list` shows what you have. |
+| Connected, but the list has no `huddlenest` | Run the two commands in step 2 again, from the `huddlenest` folder. `ollama list` shows what you have. |
 | `ollama` is "not recognized" or "command not found" | Close the terminal and open a new one. If that doesn't help, install Ollama again. |
 | Answers take a minute or more | The model is probably running without the graphics card. While it answers, `ollama ps` shows "GPU" or "CPU". Closing games and other heavy apps can free enough memory. |
 | The first answer after a break is slow | Ollama unloads the model after 5 idle minutes. Set the environment variable `OLLAMA_KEEP_ALIVE=30m` for Ollama to keep it ready for longer. |
-| The computer is too small for it | Use Family Hub without the AI. Everything else works, and you can add it later. |
+| The computer is too small for it | Use Huddlenest without the AI. Everything else works, and you can add it later. |
 
 ### Other AI programs
 
 Any program with an OpenAI-compatible API works, such as LM Studio (`http://host.docker.internal:1234/v1`). Enter its address
-under More → AI management, or as `LLM_BASE_URL` and `LLM_MODEL` in `.env`. Family Hub is only tested with the model above; the
+under More → AI management, or as `LLM_BASE_URL` and `LLM_MODEL` in `.env`. Huddlenest is only tested with the model above; the
 safety checks for kids depend on the model following its rules, so be careful with others, smaller ones above all.
 Pick a program you run yourself: whatever address you enter receives the family's questions and emails, so a cloud
 AI service would see them.

@@ -1,4 +1,4 @@
-// Public types of the assistant engine. Nothing here knows about Family Hub: a host app plugs in
+// Public types of the assistant engine. Nothing here knows about Huddlenest: a host app plugs in
 // the model, tools, context, memory storage and web search through these interfaces.
 
 export type Audience = 'adult' | 'child';

@@ -1,4 +1,4 @@
-// Family Hub service worker: push notifications only. No caching, no fetch handler.
+// Huddlenest service worker: push notifications only. No caching, no fetch handler.
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
 
@@ -6,7 +6,7 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
   if (!d || typeof d !== 'object') d = {};
-  const title = typeof d.title === 'string' && d.title ? d.title : 'Family Hub';
+  const title = typeof d.title === 'string' && d.title ? d.title : 'Huddlenest';
   const options = {
     icon: '/icon-192-coral.png',
     badge: '/icon-192-coral.png',

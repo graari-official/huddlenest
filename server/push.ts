@@ -33,7 +33,7 @@ export function vapidKeys() {
   return vapid;
 }
 // Push services require a contact in the signed header; a placeholder keeps the family's address private.
-const subject = () => process.env.VAPID_SUBJECT || 'mailto:family-hub@example.com';
+const subject = () => process.env.VAPID_SUBJECT || 'mailto:huddlenest@example.com';
 
 export function prefsOf(memberId: number): Prefs {
   const row = get<{ data: string }>('SELECT data FROM push_prefs WHERE member_id=?', memberId);

@@ -1,6 +1,6 @@
-// A terminal chat that uses the engine on its own — no Family Hub code — to show how another app would embed it.
+// A terminal chat that uses the engine on its own — no Huddlenest code — to show how another app would embed it.
 // Run from assistant/:  npm run chat -- --name Sam [--child] [--memory ./memory.db] [--web]
-// Environment: LLM_BASE_URL (default Ollama), LLM_MODEL (default "family-hub"), SEARCH_URL (a SearXNG instance, for --web).
+// Environment: LLM_BASE_URL (default Ollama), LLM_MODEL (default "huddlenest"), SEARCH_URL (a SearXNG instance, for --web).
 import { DatabaseSync } from 'node:sqlite';
 import readline from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
@@ -25,7 +25,7 @@ const reminderTool: Tool<{ text: string }> = {
 const memoryPath = arg('--memory');
 const assistant = createAssistant({
   place: 'a command-line demo',
-  llm: openAICompatible({ baseUrl: process.env.LLM_BASE_URL ?? 'http://127.0.0.1:11434/v1', model: process.env.LLM_MODEL ?? 'family-hub' }),
+  llm: openAICompatible({ baseUrl: process.env.LLM_BASE_URL ?? 'http://127.0.0.1:11434/v1', model: process.env.LLM_MODEL ?? 'huddlenest' }),
   tools: [reminderTool],
   memory: memoryPath ? { store: sqliteMemory(new DatabaseSync(memoryPath)), enabled: () => true } : undefined,
   search: has('--web') && process.env.SEARCH_URL ? { provider: searxng({ baseUrl: process.env.SEARCH_URL }), allowed: () => true } : undefined,

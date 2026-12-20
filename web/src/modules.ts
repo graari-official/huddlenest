@@ -1,5 +1,5 @@
 // Optional modules, found at build time: every modules/<name>/web/index.tsx that default-exports a WebModule.
-// With none, Family Hub simply has no extra pages or calendar items.
+// With none, Huddlenest simply has no extra pages or calendar items.
 import type { WebModule } from './sdk';
 
 const found = import.meta.glob<WebModule>('../../modules/*/web/index.tsx', { eager: true, import: 'default' });

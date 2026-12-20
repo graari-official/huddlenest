@@ -33,7 +33,8 @@ const api = new Hono<Env>();
 api.use('*', async (c, next) => {
   c.header('Cache-Control', 'no-store');
   // CSRF: writes must carry a custom header, which a cross-site form or image can never send.
-  if (!['GET', 'HEAD'].includes(c.req.method) && c.req.header('x-family-hub') !== '1') {
+  // (x-family-hub is its older name, still sent by older modules' tests and by pages opened before an upgrade.)
+  if (!['GET', 'HEAD'].includes(c.req.method) && (c.req.header('x-huddlenest') ?? c.req.header('x-family-hub')) !== '1') {
     return c.json({ error: 'Bad request origin' }, 403);
   }
   await next();

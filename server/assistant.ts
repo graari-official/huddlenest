@@ -1,4 +1,4 @@
-// Family Hub's assistant: the generic engine in ../assistant, plus what is specific to this app —
+// Huddlenest's assistant: the generic engine in ../assistant, plus what is specific to this app —
 // three drafting tools (event, list, chore), the family calendar as context, the parents' note, and where memory lives.
 // Tools only DRAFT: a person confirms each draft through the normal, permission-checked API.
 import {

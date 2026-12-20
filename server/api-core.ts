@@ -37,7 +37,7 @@ core.get('/bootstrap', (c) => {
   return c.json({
     needsSetup,
     paired,
-    familyName: paired || me ? (getMeta('family.name') ?? 'Family Hub') : null,
+    familyName: paired || me ? (getMeta('family.name') ?? 'Huddlenest') : null,
     members: paired || me ? publicMembers(me?.role === 'parent') : [],
     me: me ? { id: me.id, name: me.name, role: me.role, color: me.color, emoji: me.emoji } : null,
     timezone: getZone(),
@@ -46,7 +46,7 @@ core.get('/bootstrap', (c) => {
 });
 
 core.post('/setup', async (c) => {
-  if (get('SELECT 1 FROM members LIMIT 1')) fail(409, 'Family Hub is already set up');
+  if (get('SELECT 1 FROM members LIMIT 1')) fail(409, 'Huddlenest is already set up');
   const b = await body(c, z.object({
     code: z.string().max(40), familyName: z.string().trim().min(1).max(40),
     name: Name, password: z.string(), color: Color, emoji: Emoji,
@@ -199,7 +199,7 @@ core.delete('/members/:id', requireParent, (c) => {
 });
 
 core.get('/settings', (c) =>
-  c.json({ familyName: getMeta('family.name') ?? 'Family Hub', timezone: getZone(), kioskTick: getMeta('kiosk.tick') !== '0' }));
+  c.json({ familyName: getMeta('family.name') ?? 'Huddlenest', timezone: getZone(), kioskTick: getMeta('kiosk.tick') !== '0' }));
 core.put('/settings/kiosk', requireParent, async (c) => {
   const b = await body(c, z.object({ kioskTick: z.boolean() }));
   setMeta('kiosk.tick', b.kioskTick ? '1' : '0');

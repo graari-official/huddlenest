@@ -51,7 +51,7 @@ function FeedSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Calendar on my phone" onClose={onClose}>
       <div className="space-y-4">
-        <p className="text-muted">Subscribe once and Family Hub events appear in your phone’s own calendar app, read-only. It works while the phone is on Tailscale.</p>
+        <p className="text-muted">Subscribe once and Huddlenest events appear in your phone’s own calendar app, read-only. It works while the phone is on Tailscale.</p>
         <Seg value={which} onChange={setWhich} options={[{ value: 'mine', label: 'My events' }, { value: 'all', label: 'Whole family' }]} />
         <div className="card flex items-center gap-2 p-2 pl-3"><code className="min-w-0 flex-1 truncate text-sm select-all">{url}</code><Btn small onClick={copy}><Copy size={14} /> Copy</Btn></div>
         <a href={url.replace(/^https?:/, 'webcal:')} className="inline-flex min-h-11 w-full items-center justify-center rounded-[10px] bg-primary px-4 font-medium text-on-primary">Subscribe on this device</a>
@@ -249,7 +249,7 @@ function MailSettings() {
     <SectionTitle>Email to calendar</SectionTitle>
     <div className="card space-y-3 p-4">
       <Toggle label="Read school emails and suggest events" on={f.enabled} onChange={(enabled) => setF({ ...f, enabled })} />
-      <p className="text-sm text-muted">In Gmail, label the emails you want read (a filter can do it automatically). Family Hub only opens that label, read-only. Use a Google <b>app password</b>, not your real one; it is stored encrypted.</p>
+      <p className="text-sm text-muted">In Gmail, label the emails you want read (a filter can do it automatically). Huddlenest only opens that label, read-only. Use a Google <b>app password</b>, not your real one; it is stored encrypted.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Label text="Email address"><input className="field" type="email" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} autoComplete="off" /></Label>
         <Label text="App password"><input className="field" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={data.mail.hasPassword ? 'Saved. Type to replace' : '16 letters'} autoComplete="new-password" /></Label>

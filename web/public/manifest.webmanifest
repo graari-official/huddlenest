@@ -1,6 +1,6 @@
 {
-  "name": "Family Hub",
-  "short_name": "Family Hub",
+  "name": "Huddlenest",
+  "short_name": "Huddlenest",
   "description": "Our family's private planner",
   "start_url": "/",
   "display": "standalone",

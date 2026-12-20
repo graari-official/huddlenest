@@ -406,12 +406,12 @@ async function streamChat(message: string, web: 'auto' | 'on', chatId: number | 
   try {
     res = await fetch('/api/assistant/chat', {
       method: 'POST', credentials: 'same-origin',
-      headers: { 'X-Family-Hub': '1', 'Content-Type': 'application/json' },
+      headers: { 'X-Huddlenest': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, web, chatId }), signal,
     });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;
-    h.error('Can’t reach the Family Hub. Check that this device is connected.');
+    h.error('Can’t reach Huddlenest. Check that this device is connected.');
     return;
   }
   if (!res.ok || !res.body) {

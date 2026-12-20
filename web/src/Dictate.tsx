@@ -45,10 +45,10 @@ async function transcribe(wav: Blob): Promise<string> {
   let res: Response;
   try {
     res = await fetch('/api/voice/transcribe', {
-      method: 'POST', credentials: 'same-origin', headers: { 'X-Family-Hub': '1', 'Content-Type': 'audio/wav' }, body: wav,
+      method: 'POST', credentials: 'same-origin', headers: { 'X-Huddlenest': '1', 'Content-Type': 'audio/wav' }, body: wav,
     });
   } catch {
-    throw new ApiError(0, 'Can’t reach the Family Hub. Check that this device is connected.');
+    throw new ApiError(0, 'Can’t reach Huddlenest. Check that this device is connected.');
   }
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, j.error ?? 'Voice typing did not work. Try again.');

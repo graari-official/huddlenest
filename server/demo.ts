@@ -1,4 +1,4 @@
-// Try Family Hub with a made-up family:  npm run demo  → http://localhost:3100
+// Try Huddlenest with a made-up family:  npm run demo  → http://localhost:3100
 // Everything lives in a new temporary folder, so it can never read or change a real family's data, and it only
 // listens on this computer (unless HOST is set). The people, emails and plans below are invented.
 import { randomBytes } from 'node:crypto';
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'family-hub-demo-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'huddlenest-demo-'));
 delete process.env.DB_PATH;
 Object.assign(process.env, { APP_SECRET: randomBytes(48).toString('base64url'), DATA_DIR: dir, BACKUP_DIR: path.join(dir, 'backups'), HOST: process.env.HOST || '127.0.0.1', PORT: process.env.DEMO_PORT || '3100' });
 // Imported only now: opening the database happens on import.

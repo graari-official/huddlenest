@@ -70,7 +70,7 @@ function ParentForm({ m, onBack, onDone }: { m?: Member; onBack?: () => void; on
   return (
     <Frame>
       {m ? <div className="mb-3 flex justify-center"><Avatar m={m} size={88} /></div> : <Logo />}
-      <h1 className="text-center text-3xl font-bold">{m ? `Hi, ${m.name}` : 'Family Hub'}</h1>
+      <h1 className="text-center text-3xl font-bold">{m ? `Hi, ${m.name}` : 'Huddlenest'}</h1>
       <p className="mt-1 mb-6 text-center text-muted">{m ? 'Enter your password.' : 'A parent signs in first on a new device.'}</p>
       <form className="card space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); run(async () => { await api('POST', '/login', m ? { memberId: m.id, secret } : { name, secret }); onDone(); }); }}>
         {!m && <Label text="Your name"><input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" required autoFocus /></Label>}

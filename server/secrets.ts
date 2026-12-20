@@ -37,6 +37,7 @@ function appSecret(): string {
   return fs.readFileSync(f, 'utf8').trim();
 }
 let key: Buffer | undefined;
+// 'family-hub' is the app's first name. It is part of the key: changing it makes every saved secret unreadable.
 const encKey = () => (key ??= Buffer.from(hkdfSync('sha256', appSecret(), 'family-hub', 'mail-credentials', 32)));
 
 export function encrypt(plain: string): string {

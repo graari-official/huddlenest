@@ -1,6 +1,6 @@
-// What an optional module's web part (modules/<name>/web/index.tsx) may use from Family Hub, and the shape it
-// exports. Modules import Family Hub only from here; react, react-dom, @tanstack/react-query and lucide-react
-// resolve to Family Hub's own copies (see vite.config.ts and tsconfig.json). Never import ./modules here.
+// What an optional module's web part (modules/<name>/web/index.tsx) may use from Huddlenest, and the shape it
+// exports. Modules import Huddlenest only from here; react, react-dom, @tanstack/react-query and lucide-react
+// resolve to Huddlenest's own copies (see vite.config.ts and tsconfig.json). Never import ./modules here.
 import type { ComponentType } from 'react';
 
 export * from './lib';
@@ -11,7 +11,7 @@ export type Icon = ComponentType<{ size?: number; strokeWidth?: number; classNam
 
 /** A page of its own, listed under Plan next to Calendar (parents' Plan tab; the desktop side menu). */
 export interface ModulePage {
-  /** The address: #/<id>. Must not clash with Family Hub's own pages. */
+  /** The address: #/<id>. Must not clash with Huddlenest's own pages. */
   id: string;
   label: string;
   /** One line under the label where a Play page is listed, e.g. "Swap gems to make rows of three". */

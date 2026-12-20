@@ -6,7 +6,7 @@ import fs from 'node:fs';
 process.env.DB_PATH = ':memory:';
 process.env.DATA_DIR = fs.mkdtempSync(os.tmpdir() + '/fh-asst-');
 process.env.LLM_BASE_URL ??= 'http://127.0.0.1:11434/v1';
-process.env.LLM_MODEL ??= 'family-hub';
+process.env.LLM_MODEL ??= 'huddlenest';
 process.env.SEARCH_URL = 'http://search.test';
 const root = new URL('../', import.meta.url).href;
 const { run, setMeta } = await import(root + 'db.ts');

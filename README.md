@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/images/logo.svg" width="112" alt="Family Hub logo: a house with a star"></p>
-<h1 align="center">Family Hub</h1>
+<p align="center"><img src="docs/images/logo.svg" width="112" alt="Huddlenest logo: a house with a star"></p>
+<h1 align="center">Huddlenest</h1>
 <p align="center"><b>One place for your family's days, on your own computer,<br>with an AI helper that is made for kids and answers to parents.</b></p>
 
-Family Hub is a free, open-source family planner you run at home: a shared calendar, chores and stars, lists, a family
+Huddlenest is a free, open-source family planner you run at home: a shared calendar, chores and stars, lists, a family
 board, a kitchen display, and an assistant your children can safely ask anything. There is no account to create with
 anyone, no ads, no tracking, and no company that holds your family's data.
 
@@ -128,8 +128,8 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone https://github.com/livingmaybe/family-hub family-hub
-cd family-hub
+git clone https://github.com/livingmaybe/family-hub huddlenest
+cd huddlenest
 npm install && npm --prefix web install && npm run build:web
 npm run demo
 ```
@@ -138,17 +138,17 @@ Open <http://localhost:3100> and sign in as `Mom` with the password `demo-family
 `1234`). The demo uses a throwaway database and only your own computer can open it.
 
 To try the assistant too, set up the [local AI](docs/guide.md#local-ai) and start the demo with
-`LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=family-hub` in its environment.
+`LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=huddlenest` in its environment.
 
 ## Set it up for your family
 
 ### Let your coding agent do it
 
-If you use an agent such as Claude Code, Codex or Cursor on the computer that will run Family Hub, paste this. Read each
+If you use an agent such as Claude Code, Codex or Cursor on the computer that will run Huddlenest, paste this. Read each
 command before you approve it.
 
 ```text
-Set up Family Hub on this computer for my family. The code is at https://github.com/livingmaybe/family-hub
+Set up Huddlenest on this computer for my family. The code is at https://github.com/livingmaybe/family-hub
 
 Read README.md, docs/guide.md and .env.example first and follow them. Explain each step in plain words; I may not be technical.
 
@@ -176,8 +176,8 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone https://github.com/livingmaybe/family-hub family-hub
-cd family-hub
+git clone https://github.com/livingmaybe/family-hub huddlenest
+cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set at least APP_SECRET (the file explains each setting)
 docker compose up -d --build
@@ -198,10 +198,10 @@ Dropbox or iCloud: syncing a live database can damage it.
 
 ## Add-on modules
 
-Modules add features without forking Family Hub: a module is a separate git repository cloned into
+Modules add features without forking Huddlenest: a module is a separate git repository cloned into
 `modules/<name>`, and after a rebuild it appears in the app as if it were built in. It can add pages (under Plan),
 items on the calendar, its own API and database tables, and facts the assistant knows about. Without modules,
-Family Hub works on its own.
+Huddlenest works on its own.
 
 ```sh
 git clone <module repo URL> modules/<name>
@@ -235,7 +235,7 @@ Prompt or routing changes to the assistant must also pass the evaluation against
 **Keep your family out of the code.** Use made-up names (Mom, Dad, Sam, Jen, Ava, Ben), `example.com` and
 `192.168.1.20` in examples and tests. The pre-commit hook (`scripts/check-private.mjs`) blocks `.env`, database
 and backup files, and, if you keep a list of your own real names, addresses and hostnames in
-`../private/denylist.txt` (outside the repo, one per line) or at `$FAMILY_HUB_DENYLIST`, any commit containing them.
+`../private/denylist.txt` (outside the repo, one per line) or at `$HUDDLENEST_DENYLIST`, any commit containing them.
 
 ## License
 

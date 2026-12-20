@@ -4,7 +4,7 @@
 // 1. Always: blocks staged files that must never be committed (.env, databases, backups, data/).
 // 2. Optional: blocks added lines containing words from a private denylist (your family's real names,
 //    home IP addresses, server hostnames, email addresses...). The denylist lives OUTSIDE the repo so the
-//    check itself publishes nothing. Location: $FAMILY_HUB_DENYLIST, else ../private/denylist.txt next to
+//    check itself publishes nothing. Location: $HUDDLENEST_DENYLIST, else ../private/denylist.txt next to
 //    the repo folder. One word or phrase per line; blank lines and lines starting with # are ignored.
 //    With a denylist, the commit must also use a GitHub "noreply" address: the author's email is published too.
 //    Matching is case-insensitive and whole-word ("Sam" does not match "Samantha").
@@ -25,7 +25,7 @@ const FORBIDDEN = [/(^|\/)\.env($|\.(?!example$))/, /\.(db|db-journal|sqlite)$/,
 const files = all ? git('ls-files').split('\n') : git('diff', '--cached', '--name-only', '--diff-filter=ACMR').split('\n');
 for (const f of files.filter(Boolean)) if (FORBIDDEN.some((re) => re.test(f))) problems.push(`${f}: this file must never be committed`);
 
-const listPath = process.env.FAMILY_HUB_DENYLIST || path.resolve(root, '..', 'private', 'denylist.txt');
+const listPath = process.env.HUDDLENEST_DENYLIST || path.resolve(root, '..', 'private', 'denylist.txt');
 if (existsSync(listPath)) {
   if (!all) {
     for (const who of ['GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT']) {

@@ -34,7 +34,7 @@ export function Root() {
   if (boot.error || !boot.data) {
     return (
       <div className="grid h-full place-items-center p-6 text-center">
-        <div><div className="mb-3"><Emoji e="🔌" size={48} /></div><p className="mb-4 text-lg font-medium">{(boot.error as Error)?.message ?? 'Can’t reach the Family Hub'}</p><Btn kind="primary" onClick={() => boot.refetch()}>Try again</Btn></div>
+        <div><div className="mb-3"><Emoji e="🔌" size={48} /></div><p className="mb-4 text-lg font-medium">{(boot.error as Error)?.message ?? 'Can’t reach Huddlenest'}</p><Btn kind="primary" onClick={() => boot.refetch()}>Try again</Btn></div>
       </div>
     );
   }
@@ -94,7 +94,7 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
     return {
       me, members: boot.members, byId: (id) => (id == null ? undefined : map.get(id)),
       kids: boot.members.filter((m) => m.role === 'kid'), parents: boot.members.filter((m) => m.role === 'parent'),
-      isParent, today, tz: boot.timezone, familyName: boot.familyName ?? 'Family Hub',
+      isParent, today, tz: boot.timezone, familyName: boot.familyName ?? 'Huddlenest',
       toast: (msg, kind = 'ok') => setToast({ msg, kind, id: Date.now() }),
       signOut: async () => { await api('POST', '/logout').catch(() => {}); onSignedOut(); },
       go: (t) => { location.hash = `#/${t}`; },

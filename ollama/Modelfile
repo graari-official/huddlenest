@@ -1,5 +1,5 @@
-# The model Family Hub uses. Ollama's default 4k context is too small for school newsletters.
-# Create or update with:  ollama create family-hub -f ollama/Modelfile
+# The model Huddlenest uses. Ollama's default 4k context is too small for school newsletters.
+# Create or update with:  ollama create huddlenest -f ollama/Modelfile
 FROM gemma4:e4b-it-qat
 PARAMETER num_ctx 16384
 PARAMETER temperature 0.1

@@ -1,14 +1,14 @@
-name: family-planner
+name: huddlenest
 services:
   web:
     build: .
-    image: family-hub:local
-    container_name: family-planner
+    image: huddlenest:local
+    container_name: huddlenest
     restart: unless-stopped
     # The user that owns ./data and the backup folder. Only matters on Linux; see PUID in .env.example.
     user: "${PUID:-1000}:${PGID:-1000}"
     # Reachable on your home network (http://<LAN IP>:3001) and through a private HTTPS address if you set one up
-    # (docs/guide.md). Never forward this port on your router: Family Hub is not made for the open internet.
+    # (docs/guide.md). Never forward this port on your router: Huddlenest is not made for the open internet.
     ports:
       - "3001:3000"
     env_file:
@@ -36,7 +36,7 @@ services:
   searxng:
     profiles: [search]
     image: searxng/searxng:2026.11.15-2d500cb6b
-    container_name: family-planner-searxng
+    container_name: huddlenest-searxng
     restart: unless-stopped
     environment:
       # Set a real value in .env; the fallback only keeps `docker compose` working before you do.

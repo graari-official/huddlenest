@@ -1,4 +1,4 @@
-// What an optional module (modules/<name>/server/index.ts) may use from Family Hub. Keep this list stable:
+// What an optional module (modules/<name>/server/index.ts) may use from Huddlenest. Keep this list stable:
 // modules live in their own repos and import only from here (plus `hono` and `zod`, which the host provides).
 // This file must never import ./modules.ts: modules are loaded with top-level await and that would be a cycle.
 import type { Hono } from 'hono';
@@ -26,7 +26,7 @@ export interface FactsContext {
 export interface ServerModule {
   /** Stable id, used to remember which of this module's migrations have run. Never change it. */
   id: string;
-  /** SQL, applied once each, in order, after Family Hub's own migrations. Append only; never edit an applied one. */
+  /** SQL, applied once each, in order, after Huddlenest's own migrations. Append only; never edit an applied one. */
   migrations?: string[];
   /** API routes, mounted under /api. Protect them with requireAuth / requireParent. */
   routes?: Hono<Env>;

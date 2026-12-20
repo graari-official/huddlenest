@@ -1,6 +1,6 @@
 # Security
 
-Family Hub holds a family's calendar, children's data, a mailbox password and push-notification keys, so
+Huddlenest holds a family's calendar, children's data, a mailbox password and push-notification keys, so
 security reports are very welcome.
 
 ## Reporting a problem

@@ -95,11 +95,11 @@ export async function api<T = any>(method: string, path: string, body?: unknown)
   try {
     res = await fetch('/api' + path, {
       method, credentials: 'same-origin',
-      headers: { 'X-Family-Hub': '1', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { 'X-Huddlenest': '1', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'Can’t reach the Family Hub. Check that this device is connected.');
+    throw new ApiError(0, 'Can’t reach Huddlenest. Check that this device is connected.');
   }
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {

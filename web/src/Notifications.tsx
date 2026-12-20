@@ -122,10 +122,10 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
       <div className="space-y-5">
         {needsInstall && (
           <div className={note}>
-            <p className="mb-1 font-semibold text-ink">On iPhone and iPad, install Family Hub first</p>
+            <p className="mb-1 font-semibold text-ink">On iPhone and iPad, install Huddlenest first</p>
             <ol className="list-decimal space-y-1 pl-5">
               <li>Tap the Share button in Safari, then choose “Add to Home Screen”.</li>
-              <li>Open Family Hub from its new Home Screen icon, then come back to this page.</li>
+              <li>Open Huddlenest from its new Home Screen icon, then come back to this page.</li>
             </ol>
           </div>
         )}
@@ -134,21 +134,21 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
           <div className={note}>
             <p className="mb-1 font-semibold text-ink">Notifications can’t be turned on here</p>
             {!window.isSecureContext
-              ? <p>Open Family Hub at its https address. Browsers only allow notifications on secure (https) pages.</p>
-              : <p>This browser doesn’t support notifications for web apps. {ios ? 'Install Family Hub to your Home Screen (see above) and try again.' : 'Try a recent version of Chrome, Edge, Firefox or Safari, using Family Hub’s https address.'}</p>}
+              ? <p>Open Huddlenest at its https address. Browsers only allow notifications on secure (https) pages.</p>
+              : <p>This browser doesn’t support notifications for web apps. {ios ? 'Install Huddlenest to your Home Screen (see above) and try again.' : 'Try a recent version of Chrome, Edge, Firefox or Safari, using Huddlenest’s https address.'}</p>}
           </div>
         )}
 
         {ok && perm === 'denied' && (
           <div className={note}>
             <p className="mb-1 font-semibold text-ink">Notifications are blocked</p>
-            <p>This device was told not to allow notifications from Family Hub. To change that, open your browser’s site settings (or the app’s settings on your phone), set Notifications to Allow, then come back here.</p>
+            <p>This device was told not to allow notifications from Huddlenest. To change that, open your browser’s site settings (or the app’s settings on your phone), set Notifications to Allow, then come back here.</p>
           </div>
         )}
 
         {ok && perm !== 'denied' && subscribed === false && !needsInstall && (
           <div className="space-y-2">
-            <p className="text-muted">Get a nudge for event reminders, new messages and more, even when Family Hub is closed.</p>
+            <p className="text-muted">Get a nudge for event reminders, new messages and more, even when Huddlenest is closed.</p>
             <Btn kind="primary" className="w-full" busy={busy} onClick={turnOn}><Bell size={18} /> Turn on notifications on this device</Btn>
           </div>
         )}

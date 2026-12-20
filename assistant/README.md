@@ -1,7 +1,7 @@
 # Assistant engine
 
 A small, local-first assistant you can embed in any Node app. It has no dependencies and no app-specific code; the
-app plugs in everything that is its own. Family Hub is its first user (`../server/assistant.ts`).
+app plugs in everything that is its own. Huddlenest is its first user (`../server/assistant.ts`).
 
 What the engine does for every message:
 
@@ -28,7 +28,7 @@ What the engine does for every message:
 | Notes | `(speaker) => string` | — owner guidance, e.g. "The kids are 7." |
 | Web search | `SearchProvider` + `allowed(speaker)` | `searxng({ baseUrl })` |
 | Long-term memory | `MemoryStore` + `enabled(speaker)` | `sqliteMemory(db)` (node:sqlite; creates its own table) |
-| Pictures | `visuals: { enabled(speaker) }`, `Visual` data | `cleanVisual()` validator; Family Hub draws them in `web/src/Visual.tsx` |
+| Pictures | `visuals: { enabled(speaker) }`, `Visual` data | `cleanVisual()` validator; Huddlenest draws them in `web/src/Visual.tsx` |
 | Conversation | `ConversationStore` | `memoryConversation()` (RAM, last 8 turns, 30-minute idle expiry) |
 
 ## Example
@@ -52,7 +52,7 @@ const result = await assistant.chat(
 );
 ```
 
-A runnable terminal demo with no Family Hub code: `npm run chat -- --name Sam --memory ./memory.db [--child] [--web]`.
+A runnable terminal demo with no Huddlenest code: `npm run chat -- --name Sam --memory ./memory.db [--child] [--web]`.
 
 ## Rules the engine enforces (hosts cannot turn these off)
 
@@ -69,5 +69,5 @@ A runnable terminal demo with no Family Hub code: `npm run chat -- --name Sam --
 ## Tests
 
 `npm test` runs the engine's tests with a scripted stand-in model (no network). Behaviour with a real model is
-checked by the host's eval (`../server/eval/assistant.eval.mjs` for Family Hub), which must pass before prompt changes
+checked by the host's eval (`../server/eval/assistant.eval.mjs` for Huddlenest), which must pass before prompt changes
 ship: the child-safety rules in `src/prompts.ts` and the sorter in `src/router.ts` are tuned against it.

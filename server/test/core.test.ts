@@ -50,7 +50,7 @@ class Client {
     const res = await app.request(url, {
       method,
       headers: {
-        'content-type': 'application/json', 'x-family-hub': '1',
+        'content-type': 'application/json', 'x-huddlenest': '1',
         cookie: [...this.jar].map(([k, v]) => `${k}=${v}`).join('; '), ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -85,7 +85,7 @@ test('setup needs the server-side code; the login form can never create an accou
 });
 
 test('writes without the CSRF header are refused', async () => {
-  const r = await mom.call('POST', '/api/messages', { body: 'hi' }, { 'x-family-hub': '0' });
+  const r = await mom.call('POST', '/api/messages', { body: 'hi' }, { 'x-huddlenest': '0' });
   assert.equal(r.status, 403);
 });
 
@@ -584,7 +584,7 @@ test('voice typing: signed-in only, WAV only, size-capped, and the audio goes to
   const wav = (n: number) => { const b = new Uint8Array(44 + n); b.set(new TextEncoder().encode('RIFF'), 0); b.set(new TextEncoder().encode('WAVE'), 8); return b; };
   const send = (who: Client | null, payload: Uint8Array<ArrayBuffer>, csrf = true) => app.request('/api/voice/transcribe', {
     method: 'POST', body: payload,
-    headers: { 'content-type': 'audio/wav', ...(csrf ? { 'x-family-hub': '1' } : {}), ...(who ? { cookie: [...who.jar].map(([k, v]) => `${k}=${v}`).join('; ') } : {}) },
+    headers: { 'content-type': 'audio/wav', ...(csrf ? { 'x-huddlenest': '1' } : {}), ...(who ? { cookie: [...who.jar].map(([k, v]) => `${k}=${v}`).join('; ') } : {}) },
   });
   assert.equal((await send(null, wav(2000))).status, 401);
   assert.equal((await send(kidA, wav(2000), false)).status, 403);

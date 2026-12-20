@@ -1,4 +1,4 @@
-// Fetches Microsoft Fluent Emoji (Color style) SVGs for Family Hub.
+// Fetches Microsoft Fluent Emoji (Color style) SVGs for Huddlenest.
 // Usage (from the repo root):  node scripts/fetch-emoji.mjs [--force]
 // Source: github.com/microsoft/fluentui-emoji (MIT). Every file is confirmed against
 // its folder's metadata.json "unicode" field before being saved.
@@ -52,7 +52,7 @@ const WANTED = {
 // ---------------------------------------------------------------------------------
 
 const REPO = 'microsoft/fluentui-emoji';
-const UA = { 'User-Agent': 'family-hub-emoji-fetch' };
+const UA = { 'User-Agent': 'huddlenest-emoji-fetch' };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'web', 'public', 'emoji');
 const manifestPath = path.join(root, 'web', 'src', 'emoji-manifest.ts');

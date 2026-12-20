@@ -1,4 +1,4 @@
-// Family Hub's web search: the engine's SearXNG client pointed at the family-planner-searxng container.
+// Huddlenest's web search: the engine's SearXNG client pointed at the huddlenest-searxng container.
 // Only a short search phrase leaves the house; result pages are never fetched. Callers gate on role (parents only).
 import { searxng, type SearchProvider, type WebResult } from '../assistant/src/index.ts';
 import { getMeta } from './db.ts';

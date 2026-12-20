@@ -1,8 +1,8 @@
-# SearXNG settings for Family Hub's optional web search. Only reachable from the app container.
+# SearXNG settings for Huddlenest's optional web search. Only reachable from the app container.
 use_default_settings: true
 
 general:
-  instance_name: "Family Hub search"
+  instance_name: "Huddlenest search"
   enable_metrics: false
 
 server:

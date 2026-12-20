@@ -1,6 +1,6 @@
 // Optional modules. Each folder in modules/ (or $MODULES_DIR) with a server/index.ts is loaded at start-up:
 // its migrations run, its routes are mounted (app.ts), its kitchen-display permissions are added, and the
-// assistant gets its facts (assistant.ts). See modules/README.md. Without any modules Family Hub runs as usual.
+// assistant gets its facts (assistant.ts). See modules/README.md. Without any modules Huddlenest runs as usual.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

@@ -17,6 +17,6 @@ startJobs();
 
 const port = Number(process.env.PORT || 3000);
 serve({ fetch: app.fetch, port, hostname: process.env.HOST || '0.0.0.0' }, () =>
-  console.log(`Family Hub is listening on :${port}`));
+  console.log(`Huddlenest is listening on :${port}`));
 
 for (const sig of ['SIGTERM', 'SIGINT'] as const) process.on(sig, () => process.exit(0));
