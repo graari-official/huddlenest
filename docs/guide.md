@@ -28,7 +28,7 @@ tailscale serve status
 ```
 
 Any other way of putting a trusted HTTPS certificate in front of port 3001 on a private network also works.
-Settings → Connect a device shows both addresses with QR codes (set them there or with `LAN_URL` / `HTTPS_URL`).
+More → Set up a device shows both addresses with QR codes (set them there or with `LAN_URL` / `HTTPS_URL`).
 
 To publish the port on one interface only, bind it in a `docker-compose.override.yml` (not committed), e.g.
 `ports: !override ["192.168.1.20:3001:3000"]`.
@@ -40,7 +40,7 @@ Install app (Android/Chrome/Edge). That is the supported way to use it day to da
 
 ## Kitchen display
 
-Settings → Kitchen display → "Use this device as the kitchen display" turns a tablet into a shared, always-on
+More → Set up a device → "Use this device as the kitchen display" turns a tablet into a shared, always-on
 family screen (clock, today, chores, quest, pinned notes, groceries). It runs a restricted session that belongs to
 nobody: it can read the board, tick today's chores (can be switched off) and tick/add list items. Everything else
 is refused by the server. "Exit" returns to the sign-in screen.
@@ -54,20 +54,100 @@ Payloads are end-to-end encrypted; the server only accepts Apple, Google, Mozill
 
 ## Local AI
 
-Any OpenAI-compatible server on the same computer works (`LLM_BASE_URL` / `LLM_MODEL` in `.env`, or
-Settings → Local AI). Ollama: `http://host.docker.internal:11434/v1`. LM Studio: `:1234/v1`.
-Pick a server you run yourself: whatever address you enter here receives the family's questions and emails, so a
-cloud AI service would see them. The AI only drafts; a person approves each event. If the AI is off, emails wait in a queue.
+The planner works without this. Add it if you want **Ask**, quick-add ("Dentist Friday 3pm"), voice typing, or events
+picked out of school emails.
 
-The tested setup is Ollama with Gemma 4 E4B, wrapped as a `family-hub` model with a 16k context:
+**What it is:** [Ollama](https://ollama.com) is a free program that runs an AI model on your own computer. You install it
+once, download one model (about 6 GB), and Family Hub talks to it. There is no account, no subscription and no API
+key, and your family's questions stay on your computer.
+
+**What you need:** the computer that runs Family Hub, about 7 GB of free disk space, and ideally a graphics card with 5 GB
+or more of free memory, or an Apple Silicon Mac with 16 GB. Without one it still runs, using about 6 GB of ordinary
+memory, but answers can take a minute or more.
+
+### Set it up with Ollama
+
+**1. Install Ollama** on the computer that runs Family Hub (not inside Docker).
+
+- **Windows or Mac:** download it from [ollama.com/download](https://ollama.com/download), install it and open it once. Look
+  for its icon near the clock (Windows) or in the menu bar (Mac).
+- **Linux:** follow [ollama.com/download/linux](https://ollama.com/download/linux), then do the
+  [extra Linux step](#linux-let-family-hub-reach-ollama) below.
+
+**2. Download the model.** Open a terminal (PowerShell on Windows, Terminal on a Mac) in the `family-hub` folder you cloned,
+and run these one at a time. The first one downloads about 6 GB.
 
 ```sh
 ollama pull gemma4:e4b-it-qat
-ollama create family-hub -f ollama/Modelfile   # then set LLM_MODEL=family-hub in .env
+ollama create family-hub -f ollama/Modelfile
 ```
 
-It uses about 4.5 GB of GPU memory while loaded and unloads after 5 idle minutes (set `OLLAMA_KEEP_ALIVE=30m`
-for Ollama if you want Ask to stay quick).
+The second command makes a copy named `family-hub` with enough room to read long emails. It takes a few seconds and almost
+no extra space.
+
+**3. Check that it answers:**
+
+```sh
+ollama run --think=false family-hub "Say hello to my family"
+```
+
+You should see a short greeting. The first answer is slow, because the model is loading.
+
+**4. Connect Family Hub.** Sign in as a parent and open **More → AI management**. Under **Local AI** you should see a green dot and
+"Connected". Set **Model** to `family-hub` (the list may call it `family-hub:latest`) and press **Save and test**.
+
+**5. Try it.** Open **Ask** and type "What's on this week?".
+
+Keep Ollama running: it has to start again whenever the computer does. On Windows it starts when you sign in; check that it
+is switched on in Task Manager → Startup apps. On a Mac, look in System Settings → General → Login Items. On Linux the
+installer sets it up as a service.
+
+### Linux: let Family Hub reach Ollama
+
+On Linux, Ollama only accepts connections from the computer itself, and a Docker container doesn't count. Run
+`sudo systemctl edit ollama.service`, add these lines and save:
+
+```ini
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0:11434"
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+```
+
+Ollama has no password, so this also lets other devices on your network use it. Use a firewall to keep them out. With `ufw`
+switched on, other devices are blocked by default, and you only need to let Docker in:
+
+```sh
+sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
+```
+
+Never forward port 11434 on your router.
+
+### If it doesn't work
+
+| What you see | What to do |
+|---|---|
+| "Nothing is answering at …" | Ollama isn't running: open it, then press **Save and test** again. On Linux, do the step above. |
+| Connected, but the list has no `family-hub` | Run the two commands in step 2 again, from the `family-hub` folder. `ollama list` shows what you have. |
+| `ollama` is "not recognized" or "command not found" | Close the terminal and open a new one. If that doesn't help, install Ollama again. |
+| Answers take a minute or more | The model is probably running without the graphics card. While it answers, `ollama ps` shows "GPU" or "CPU". Closing games and other heavy apps can free enough memory. |
+| The first answer after a break is slow | Ollama unloads the model after 5 idle minutes. Set the environment variable `OLLAMA_KEEP_ALIVE=30m` for Ollama to keep it ready for longer. |
+| The computer is too small for it | Use Family Hub without the AI. Everything else works, and you can add it later. |
+
+### Other AI programs
+
+Any program with an OpenAI-compatible API works, such as LM Studio (`http://host.docker.internal:1234/v1`). Enter its address
+under More → AI management, or as `LLM_BASE_URL` and `LLM_MODEL` in `.env`. Family Hub is only tested with the model above; the
+safety checks for kids depend on the model following its rules, so be careful with others, smaller ones above all.
+Pick a program you run yourself: whatever address you enter receives the family's questions and emails, so a cloud
+AI service would see them.
+
+### Good to know
+
+The AI only drafts; a person approves each event. If the AI is off, emails wait in a queue.
 
 Voice typing (mic button on the Board and in Ask) uses the same model, which also hears audio:
 the browser records up to 29 s, converts it to 16 kHz mono WAV, and `POST /api/voice/transcribe`
@@ -109,7 +189,7 @@ Parents can let the assistant look things up (weather, opening hours, news, pric
 
 - **Parents only by default.** Kids never search unless a parent turns on kids' search, which is limited to an
   allow-list of kids' websites; the kitchen display can't use the assistant at all.
-- **Off by default.** Switch it on in Settings → Assistant. Nothing is searched until then.
+- **Off by default.** Switch it on in More → AI management. Nothing is searched until then.
 - **Only search words leave the house.** The local model writes a short phrase (2 to 8 words) from the question and
   that is all SearXNG receives. The calendar, chores, the parents' note and the conversation are never sent, and
   family names are left out unless essential. SearXNG then queries public search engines from your home connection.
@@ -120,7 +200,7 @@ Parents can let the assistant look things up (weather, opening hours, news, pric
 
 To enable: in `.env`, set `COMPOSE_PROFILES=search`, `SEARCH_URL=http://searxng:8080` and `SEARXNG_SECRET` (generation
 command in `.env.example`), run `docker compose up -d`, then
-turn on "Let parents' questions search the web" in Settings → Assistant. The `searxng` container publishes no
+turn on "Let parents' questions search the web" in More → AI management. The `searxng` container publishes no
 ports; only the app can reach it. Without these settings the container isn't started and the toggle shows as
 unavailable. Config lives in `searxng/settings.yml`.
 

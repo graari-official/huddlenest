@@ -143,8 +143,9 @@ To try the assistant too, set up the [local AI](docs/guide.md#local-ai) and star
 ## Set it up for your family
 
 You need a computer that stays on at home (Linux, macOS or Windows) with **Docker** and about 0.5 GB of free memory, or
-1 GB with web search. The planner works without any AI. For the assistant, quick-add and email import you also need a
-local AI server such as [Ollama](https://ollama.com); the tested model wants a graphics card with about 5 GB of memory.
+1 GB with web search. The planner works without any AI. The assistant, quick-add and email import also need
+[Ollama](https://ollama.com), a free program that runs the AI on your own computer, ideally with a graphics card that has
+5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
 git clone <this repo's URL> family-hub
@@ -155,10 +156,13 @@ docker compose up -d --build
 docker compose logs --tail 30 # the first run prints the setup code
 ```
 
+On Linux, if the log says `unable to open database file`, the app can't write to your folders: run `id -u` and `id -g`, put
+the two numbers in `.env` as `PUID` and `PGID`, and run `docker compose up -d` again.
+
 1. Open `http://<this computer's address>:3001`, enter the **setup code** and create the first parent account.
 2. Add everyone else in Settings → Family.
 3. Put it on your phones and the kitchen tablet: [Reaching it from phones](docs/guide.md#reaching-it-from-phones).
-4. Turn on the assistant: [Local AI](docs/guide.md#local-ai).
+4. Turn on the assistant (optional, about 6 GB to download): [Local AI, step by step](docs/guide.md#local-ai).
 5. Copy a backup somewhere else now and then: [Backups](docs/guide.md#backups-restore-and-upgrades).
 
 **Never forward the port on your router.** Keep `data/` and `.env` out of cloud-synced folders such as OneDrive,

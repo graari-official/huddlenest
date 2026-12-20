@@ -5,6 +5,8 @@ services:
     image: family-hub:local
     container_name: family-planner
     restart: unless-stopped
+    # The user that owns ./data and the backup folder. Only matters on Linux; see PUID in .env.example.
+    user: "${PUID:-1000}:${PGID:-1000}"
     # Reachable on your home network (http://<LAN IP>:3001) and through a private HTTPS address if you set one up
     # (docs/guide.md). Never forward this port on your router: Family Hub is not made for the open internet.
     ports:
