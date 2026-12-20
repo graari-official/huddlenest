@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+/* Optional modules (../../modules/<name>/web) use these classes too; the folder is git-ignored, so name it. */
+@source "../../modules";
+
+/* Two themes, chosen per device (Auto / Light / Dark under your avatar):
+   Light = "Warm coral": warm paper surfaces, a coral accent.  Dark = "Deep green": forest surfaces, a mint accent.
+   Text and accent pairs are checked against WCAG AA (4.5:1). Member colours carry the personality. */
+:root {
+  --bg: #fbf7f3;
+  --surface: #ffffff;
+  --sunk: #f2ebe5;
+  --ink: #1f1a17;
+  --muted: #716760;
+  --line: rgb(60 30 15 / 0.09);
+  --line-strong: rgb(60 30 15 / 0.17);
+  --accent: #c8442c;
+  --accent-soft: #fbe7e1;
+  --on-accent: #ffffff;
+  --primary: #1f1a17;
+  --on-primary: #ffffff;
+  --star: #f2a100;
+  --star-soft: #fff1d1;
+  --good: #1f8a4c;
+  --bad: #c62828;
+  --note: #fff4d0;
+  --glass: rgb(251 247 243 / 0.78);
+  --shadow: 0 1px 2px rgb(60 30 15 / 0.05);
+  --shadow-lg: 0 16px 48px rgb(60 30 15 / 0.14), 0 4px 12px rgb(60 30 15 / 0.06);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+/* Dark follows the device unless this device chose a theme (data-theme on <html>, see public/theme.js). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0b1611;
+    --surface: #13221b;
+    --sunk: #1b2d24;
+    --ink: #e7f0ea;
+    --muted: #9db2a7;
+    --line: rgb(220 255 235 / 0.08);
+    --line-strong: rgb(220 255 235 / 0.17);
+    --accent: #5fd3a0;
+    --accent-soft: #173528;
+    --on-accent: #06140d;
+    --primary: #e7f0ea;
+    --on-primary: #0b1611;
+    --star: #fbbf24;
+    --star-soft: #2f2a12;
+    --good: #5fd3a0;
+    --bad: #f87171;
+    --note: #262a16;
+    --glass: rgb(11 22 17 / 0.74);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0b1611;
+  --surface: #13221b;
+  --sunk: #1b2d24;
+  --ink: #e7f0ea;
+  --muted: #9db2a7;
+  --line: rgb(220 255 235 / 0.08);
+  --line-strong: rgb(220 255 235 / 0.17);
+  --accent: #5fd3a0;
+  --accent-soft: #173528;
+  --on-accent: #06140d;
+  --primary: #e7f0ea;
+  --on-primary: #0b1611;
+  --star: #fbbf24;
+  --star-soft: #2f2a12;
+  --good: #5fd3a0;
+  --bad: #f87171;
+  --note: #262a16;
+  --glass: rgb(11 22 17 / 0.74);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-star: var(--star);
+  --color-star-soft: var(--star-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-note: var(--note);
+  --color-glass: var(--glass);
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-lg);
+}
+
+/* Element defaults sit in the base layer so utility classes always win over them. */
+@layer base {
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button { cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; }
+button:disabled { cursor: default; opacity: 0.45; }
+input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { letter-spacing: -0.03em; line-height: 1.12; }
+.tnum { font-variant-numeric: tabular-nums; }
+.emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; line-height: 1; letter-spacing: 0; }
+}
+
+@layer components {
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.field {
+  width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 9px 12px; min-height: 44px; outline: none;
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field::placeholder { color: var(--muted); opacity: 0.75; }
+
+/* A member's colour is passed in as --c; these derive readable tints in both themes. */
+.tint { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.tint-ink { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.tint-bar { background: var(--c); }
+}
+
+@keyframes pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(16px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.pop { animation: pop 0.2s var(--ease); }
+/* No fill mode: a finished transform animation must not keep trapping fixed-position children. */
+.rise { animation: rise 0.32s var(--ease); }
+.shake { animation: shake 0.35s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.safe-b { padding-bottom: env(safe-area-inset-bottom); }
+.safe-t { padding-top: env(safe-area-inset-top); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

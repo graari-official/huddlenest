@@ -1,0 +1,14 @@
+{
+  "name": "home-assistant-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small, local-first assistant engine: plug in any OpenAI-compatible model, tools that draft things for a person to confirm, app context, long-term memory and optional web search. No dependencies.",
+  "exports": { ".": "./src/index.ts" },
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p .",
+    "chat": "node --experimental-strip-types --no-warnings examples/cli.ts"
+  }
+}

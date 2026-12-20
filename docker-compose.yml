@@ -1,0 +1,52 @@
+name: family-planner
+services:
+  web:
+    build: .
+    image: family-hub:local
+    container_name: family-planner
+    restart: unless-stopped
+    # Reachable on your home network (http://<LAN IP>:3001) and through a private HTTPS address if you set one up
+    # (docs/guide.md). Never forward this port on your router: Family Hub is not made for the open internet.
+    ports:
+      - "3001:3000"
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - BACKUP_DIR=/backups
+      - SEARCH_URL=${SEARCH_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+      - ${BACKUP_PATH:-./backups}:/backups
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+  # Optional web search for the assistant (docs/guide.md). Only started with COMPOSE_PROFILES=search in .env, so
+  # nothing here goes online unless you ask for it. No published ports: only `web` can reach it.
+  searxng:
+    profiles: [search]
+    image: searxng/searxng:2026.11.15-2d500cb6b
+    container_name: family-planner-searxng
+    restart: unless-stopped
+    environment:
+      # Set a real value in .env; the fallback only keeps `docker compose` working before you do.
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-unset-please-set-SEARXNG_SECRET-in-env}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    mem_limit: 512m
+    cap_drop:
+      - ALL
+    cap_add: # the entrypoint starts as root, fixes ownership, then drops to the searxng user
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true

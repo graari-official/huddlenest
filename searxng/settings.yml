@@ -1,0 +1,32 @@
+# SearXNG settings for Family Hub's optional web search. Only reachable from the app container.
+use_default_settings: true
+
+general:
+  instance_name: "Family Hub search"
+  enable_metrics: false
+
+server:
+  # Overridden by the SEARXNG_SECRET environment variable (set in .env).
+  secret_key: "overridden-by-SEARXNG_SECRET"
+  limiter: false        # private network only, no bot protection needed
+  image_proxy: false
+
+search:
+  safe_search: 2        # strict
+  autocomplete: ""
+  formats: [html, json] # json is required by the app
+
+ui:
+  static_use_hash: true
+
+# More general engines, so one engine rate-limiting (CAPTCHA / "too many requests") does not leave searches empty.
+# All of these understand "site:" filters, which kids' search relies on.
+engines:
+  - name: bing
+    disabled: false
+  - name: google
+    disabled: false
+  - name: yahoo
+    disabled: false
+  - name: qwant
+    disabled: false

@@ -1,0 +1,14 @@
+{
+  "name": "Family Hub",
+  "short_name": "Family Hub",
+  "description": "Our family's private planner",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF7F3",
+  "theme_color": "#FBF7F3",
+  "icons": [
+    { "src": "/icon-192-coral.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512-coral.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512-coral.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

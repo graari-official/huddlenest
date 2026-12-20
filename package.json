@@ -1,0 +1,34 @@
+{
+  "name": "family-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/main.ts",
+    "dev": "node --watch server/main.ts",
+    "demo": "node server/demo.ts",
+    "test": "node --test \"server/test/*.test.ts\" \"modules/*/test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p server",
+    "build:web": "npm --prefix web run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^4.7.0",
+    "html-to-text": "^10.0.1",
+    "imapflow": "^1.0.180",
+    "mailparser": "^3.7.2",
+    "unpdf": "^1.0.0",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "^9.0.4",
+    "@types/mailparser": "^3.4.5",
+    "@types/node": "^24.0.0",
+    "@types/web-push": "^3.6.4",
+    "typescript": "^5.8.0"
+  }
+}

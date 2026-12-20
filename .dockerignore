@@ -1,0 +1,17 @@
+.git
+**/.git
+.env*
+data
+backups
+node_modules
+web/node_modules
+web/dist
+server/test
+*.db
+*.md
+server/eval
+assistant/test
+assistant/examples
+modules/*/test
+modules/*/skill
+docs

@@ -1,0 +1,47 @@
+# Security
+
+Family Hub holds a family's calendar, children's data, a mailbox password and push-notification keys, so
+security reports are very welcome.
+
+## Reporting a problem
+
+Please **do not open a public issue**. Use GitHub's private vulnerability reporting instead: the repository's
+**Security** tab → **Report a vulnerability**. Include what you found, how to reproduce it, and which version
+(commit) you tested. You'll get a reply as soon as possible; this is a volunteer project.
+
+## Running it safely
+
+- **Never expose the app to the internet** (no router port-forward). Use it on your home network and, for phones
+  away from home, a private network such as Tailscale. See [Reaching it from phones](docs/guide.md#reaching-it-from-phones).
+- Set a long random `APP_SECRET` in `.env` and keep `.env` and `data/` out of git and out of cloud-synced folders.
+- Back up `data/hub.db` *and* `.env` together: without `APP_SECRET` the saved mailbox password and push keys
+  can't be decrypted.
+- Keep the image up to date (`git pull`, then `docker compose up -d --build`).
+
+## How it protects your family
+
+- **Network:** home network over HTTP, and private HTTPS (e.g. tailnet-only via Tailscale Serve). Not meant to be
+  exposed to the internet.
+- **Sign-in:** parents use a password; kids use a PIN, and only on a device a parent has signed in on
+  ("paired"). Unpaired devices can't even see who is in the family. Secrets are hashed with scrypt.
+  Five misses lock that person out with a growing delay, counted before each guess is checked so guesses can't be
+  sent in parallel.
+- **First account:** needs the setup code from the server; the login form can never create accounts.
+- **Roles are enforced on the server:** kids can tick their own chores, ask for rewards, use lists and
+  the board. Only parents change the calendar, chores, rewards, members or settings.
+- **Stars** are an append-only ledger; balances can't go negative and every change has a reason.
+- **The assistant** only drafts; every change goes through the same permission checks as a tap in the app. Text from
+  emails and web results is treated as data, and nothing drafted from it is added without a person.
+- **Mailbox password and push keys** are encrypted with `APP_SECRET` (AES-256-GCM); IMAP uses verified TLS, read-only.
+- **Sessions:** HttpOnly, SameSite=Strict cookies; writes need a custom header (CSRF); strict CSP; no CDN assets.
+
+## Known limits
+
+- On the plain `http://` home address, traffic on your Wi-Fi is not encrypted. Use the HTTPS address on networks you
+  don't fully trust.
+- The whole calendar, including event notes, is visible to every signed-in family member.
+- The database file itself is not encrypted (only the mailbox password and push keys are). Whoever can read the
+  server's disk or a backup can read it; use disk encryption if that matters to you.
+- The private link of a calendar feed works for anyone who has it. Make a new one in Settings if it leaks.
+- Kid-safe answers depend on a small local model and its rules. The parents' log is the backstop.
+- Modules run with full access to the app and its database. Install only ones you trust.

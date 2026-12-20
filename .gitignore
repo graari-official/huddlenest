@@ -1,0 +1,19 @@
+node_modules/
+web/dist/
+.env*
+!.env.example
+/data/
+/backups/
+*.db
+*.db-journal
+*.tsbuildinfo
+.DS_Store
+.claude/
+
+# Local overrides (never committed)
+docker-compose.override.yml
+
+# Optional modules are separate repos, cloned into modules/<name> (see modules/README.md)
+/modules/*
+!/modules/README.md
+!/modules/.gitkeep
