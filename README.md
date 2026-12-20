@@ -234,6 +234,7 @@ setting. In short:
 npm install; npm --prefix web install
 npm test                              # API + rules, in-memory database (Node 24)
 npm test --prefix assistant           # assistant engine
+npm run build:web; npm run smoke      # start the demo family, call the app and API
 npm run dev                           # API on :3000
 npm --prefix web run dev              # app on :5173, proxies /api
 git config core.hooksPath .githooks   # once: the privacy check below runs before each commit
