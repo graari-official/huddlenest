@@ -62,6 +62,12 @@ async function bodyOf(mail: Awaited<ReturnType<typeof simpleParser>>): Promise<s
   return text.slice(0, MAX_BODY);
 }
 
+// A damaged Date header can arrive as plain text or an invalid date; such an email counts as received now.
+export function receivedAt(date: Date | string | undefined): string {
+  const d = new Date(date || Date.now());
+  return (Number.isNaN(d.getTime()) ? new Date() : d).toISOString();
+}
+
 async function fetchNew(): Promise<number> {
   const cfg = mailConfig();
   if (!cfg.folder) throw new Error('Choose which mail label to read');
@@ -88,14 +94,14 @@ async function fetchNew(): Promise<number> {
             'INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body) VALUES(?,?,?,?,?)',
             mail.messageId || msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`,
             (mail.subject || '(no subject)').slice(0, 300), (mail.from?.text || '').slice(0, 200),
-            (mail.date || new Date()).toISOString(), await bodyOf(mail));
+            receivedAt(mail.date), await bodyOf(mail));
           added++;
         } catch (err: any) {
           // One email that cannot be read must not stop the rest, or be fetched again every time: note it and move on.
           run(
             `INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body,status,attempts,error) VALUES(?,?,?,?,'','failed',?,?)`,
             msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`, (msg.envelope?.subject || '(no subject)').slice(0, 300),
-            (msg.envelope?.from?.[0]?.address || '').slice(0, 200), (msg.envelope?.date || new Date()).toISOString(),
+            (msg.envelope?.from?.[0]?.address || '').slice(0, 200), receivedAt(msg.envelope?.date),
             MAX_ATTEMPTS, `This email could not be read: ${String(err?.message ?? err).slice(0, 200)}`);
         }
       }
