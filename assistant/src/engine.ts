@@ -114,11 +114,13 @@ export function createAssistant(o: AssistantOptions) {
         if (!tool && o.search && mayUseWeb(s, intent, web, req.web, child ? { safety, sites: kidSites.length } : undefined) && (await o.search.allowed(s))) {
           await emit({ type: 'status', state: 'searching' });
           const query = await writeSearchQuery(o.llm, message, turns);
-          const provider = child ? restrictToKidSites(o.search.provider, kidSites) : o.search.provider;
-          found = { query, results: await provider.search(query) };
-          searched = true;
-          // Children see where facts came from, but get no links to click away to.
-          await emit({ type: 'sources', query, results: found.results.map(({ title, url }) => (child ? { title, url: '', site: siteOf(url) } : { title, url, site: siteOf(url) })) });
+          if (query) { // no phrase from the model: answer without the web rather than send the message itself out
+            const provider = child ? restrictToKidSites(o.search.provider, kidSites) : o.search.provider;
+            found = { query, results: await provider.search(query) };
+            searched = true;
+            // Children see where facts came from, but get no links to click away to.
+            await emit({ type: 'sources', query, results: found.results.map(({ title, url }) => (child ? { title, url: '', site: siteOf(url) } : { title, url, site: siteOf(url) })) });
+          }
         }
         const system = (await systemPrompt(s, { safety, web: found, memories })) + (toolFailed
           ? '\n\nIf this message asks you to add, put or set up something: drafting it just failed and nothing was added or changed. Say so plainly and ask them to try again. Never say it was added.'

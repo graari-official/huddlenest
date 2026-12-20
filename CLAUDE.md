@@ -1,6 +1,6 @@
 # Huddlenest
 
-Self-hosted family planner, **open source (public repo)**. See README.md for layout and running it, docs/guide.md for the manual, SECURITY.md for the security model.
+Self-hosted family planner, **open source (public repo)**. See README.md for layout and running it, docs/guide.md for the manual, docs/architecture.md for how the parts fit together, SECURITY.md for the security model.
 
 - **Public repo, private family.** Never write a real person's name, a home IP address, a hostname or tailnet
   name, an email address, a local path (`C:\...`, `/Users/...`) or anything else about the family running this

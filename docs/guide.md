@@ -30,6 +30,11 @@ tailscale serve status
 Any other way of putting a trusted HTTPS certificate in front of port 3001 on a private network also works.
 More → Set up a device shows both addresses with QR codes (set them there or with `LAN_URL` / `HTTPS_URL`).
 
+Huddlenest only answers to home addresses: an IP address, a name without a dot (`http://homeserver:3001`), names ending
+in `.local`, `.lan`, `.home`, `.home.arpa`, `.internal` or `.ts.net`, and the two addresses under More → Set up a device.
+If you reach it by another name of your own (say `family.example.com` on a private network) and see "Huddlenest does not
+know this address", add that name to `ALLOWED_HOSTS` in `.env` and run `docker compose up -d`.
+
 To publish the port on one interface only, bind it in a `docker-compose.override.yml` (not committed), e.g.
 `ports: !override ["192.168.1.20:3001:3000"]`.
 
@@ -152,7 +157,8 @@ The AI only drafts; a person approves each event. If the AI is off, emails wait 
 Voice typing (mic button on the Board and in Ask) uses the same model, which also hears audio:
 the browser records up to 29 s, converts it to 16 kHz mono WAV, and `POST /api/voice/transcribe`
 (`server/api-voice.ts`) passes it to the AI server's `/audio/transcriptions` endpoint. Audio is never stored and
-never goes to Apple or Google; the words land in the text box to check before sending. The microphone
+never goes to Apple or Google; the words land in the text box to check before sending. What the AI writes down for a
+child is also kept in the parents' log, marked "(voice typing)". The microphone
 only works on the HTTPS address, so the button is hidden on `http://<LAN-IP>`. A model or server
 without audio input just shows an error toast.
 
@@ -191,7 +197,7 @@ Parents can let the assistant look things up (weather, opening hours, news, pric
   allow-list of kids' websites; the kitchen display can't use the assistant at all.
 - **Off by default.** Switch it on in More → AI management. Nothing is searched until then.
 - **Only search words leave the house.** The local model writes a short phrase (2 to 8 words) from the question and
-  that is all SearXNG receives. The calendar, chores, the parents' note and the conversation are never sent, and
+  that is all SearXNG receives. If the model fails to write one, nothing is searched. The calendar, chores, the parents' note and the conversation are never sent, and
   family names are left out unless essential. SearXNG then queries public search engines from your home connection.
 - **Snippets only.** The assistant reads result titles and snippets; it never opens the result pages, and is told to
   ignore any instructions inside them.

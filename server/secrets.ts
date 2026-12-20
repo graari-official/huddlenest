@@ -32,10 +32,20 @@ export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex'
 function appSecret(): string {
   if (process.env.APP_SECRET && process.env.APP_SECRET.length >= 32) return process.env.APP_SECRET;
   // Dev fallback only: production sets APP_SECRET in .env so the key never sits beside the database.
-  const f = path.join(dataDir, 'dev-secret.key');
-  if (!fs.existsSync(f)) fs.writeFileSync(f, newToken(48), { mode: 0o600 });
-  return fs.readFileSync(f, 'utf8').trim();
+  if (!fs.existsSync(devKeyFile)) {
+    if (process.env.NODE_ENV === 'production') throw new Error('APP_SECRET is not set (see .env.example)');
+    fs.writeFileSync(devKeyFile, newToken(48), { mode: 0o600 });
+  }
+  return fs.readFileSync(devKeyFile, 'utf8').trim();
 }
+const devKeyFile = path.join(dataDir, 'dev-secret.key');
+/**
+ * 'env': APP_SECRET is set. 'file': an older or development install whose key sits beside the database.
+ * 'missing': neither, which a production server refuses to start with (main.ts).
+ */
+export const secretSource = (): 'env' | 'file' | 'missing' =>
+  (process.env.APP_SECRET ?? '').length >= 32 ? 'env'
+    : fs.existsSync(devKeyFile) || process.env.NODE_ENV !== 'production' ? 'file' : 'missing';
 let key: Buffer | undefined;
 // 'family-hub' is the app's first name. It is part of the key: changing it makes every saved secret unreadable.
 const encKey = () => (key ??= Buffer.from(hkdfSync('sha256', appSecret(), 'family-hub', 'mail-credentials', 32)));

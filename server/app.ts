@@ -14,6 +14,7 @@ import { voice } from './api-voice.ts';
 import { type Env, HttpError } from './http.ts';
 import { modules } from './modules.ts';
 import { feed } from './ics.ts';
+import { getMeta } from './db.ts';
 
 export const app = new Hono<Env>();
 
@@ -27,6 +28,27 @@ app.use('*', async (c, next) => {
   c.header('Content-Security-Policy',
     "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
     "connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+});
+
+// A web page somewhere else can point its own domain name at a home address ("DNS rebinding") and then talk to
+// this server from a visitor's browser. Such a name never looks like a home address, so only those are answered:
+// IP addresses, names without a dot, home-network and tailnet names, and the addresses set under "Set up a device".
+const HOME_NAMES = /(^|\.)(localhost|local|lan|home|internal|home\.arpa|ts\.net)$/;
+const hostOf = (v: string) => { try { return new URL(/^https?:\/\//.test(v) ? v : `http://${v}`).hostname.toLowerCase(); } catch { return ''; } };
+export function hostAllowed(host: string | undefined): boolean {
+  if (!host) return true; // not a browser
+  const name = hostOf(host);
+  if (!name) return false;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(name) || name.startsWith('[') || !name.includes('.') || HOME_NAMES.test(name)) return true;
+  const mine = [getMeta('server.lan_url'), getMeta('server.https_url'), process.env.LAN_URL, process.env.HTTPS_URL,
+    ...(process.env.ALLOWED_HOSTS ?? '').split(',')].map((v) => hostOf((v ?? '').trim())).filter(Boolean);
+  return mine.includes(name);
+}
+app.use('*', async (c, next) => {
+  if (!hostAllowed(c.req.header('host'))) {
+    return c.text('Huddlenest does not know this address. Open it by its home address, or add this name to ALLOWED_HOSTS in .env (see docs/guide.md).', 421);
+  }
+  await next();
 });
 
 const api = new Hono<Env>();

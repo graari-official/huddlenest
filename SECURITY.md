@@ -21,11 +21,13 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 ## How it protects your family
 
 - **Network:** home network over HTTP, and private HTTPS (e.g. tailnet-only via Tailscale Serve). Not meant to be
-  exposed to the internet.
+  exposed to the internet. The server only answers to home addresses (IP addresses, home-network and tailnet
+  names, and the ones you set), so a website can't reach it by pointing its own domain name at your house.
 - **Sign-in:** parents use a password; kids use a PIN, and only on a device a parent has signed in on
   ("paired"). Unpaired devices can't even see who is in the family. Secrets are hashed with scrypt.
   Five misses lock that person out with a growing delay, counted before each guess is checked so guesses can't be
-  sent in parallel.
+  sent in parallel. On a device that isn't paired, the lock is on the name that was typed, real or not, so it
+  shows nothing about who is in the family and can't lock a parent out of the family's own devices.
 - **First account:** needs the setup code from the server; the login form can never create accounts.
 - **Roles are enforced on the server:** kids can tick their own chores, ask for rewards, use lists and
   the board. Only parents change the calendar, chores, rewards, members or settings.
@@ -33,7 +35,13 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 - **The assistant** only drafts; every change goes through the same permission checks as a tap in the app. Text from
   emails and web results is treated as data, and nothing drafted from it is added without a person.
 - **Mailbox password and push keys** are encrypted with `APP_SECRET` (AES-256-GCM); IMAP uses verified TLS, read-only.
+  In Docker the server refuses to start without an `APP_SECRET`.
+- **Web search** only ever sends a short phrase the local AI wrote. If the AI writes none, nothing is searched.
+- **Kids and the AI:** every question a child asks, and anything the AI writes down from their voice typing, is in
+  the parents' log.
 - **Sessions:** HttpOnly, SameSite=Strict cookies; writes need a custom header (CSRF); strict CSP; no CDN assets.
+
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
 
 ## Known limits
 

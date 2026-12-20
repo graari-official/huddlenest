@@ -4,12 +4,15 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { requireAuth } from './auth.ts';
-import { type Env, fail } from './http.ts';
+import { run } from './db.ts';
+import { type Env, emit, fail } from './http.ts';
 import { aiConfig } from './llm.ts';
 
 // 30 s is the model's audio limit: 30 s × 16 000 samples × 2 bytes ≈ 960 KB, plus a little slack.
 const MAX_BYTES = 1_100_000;
 const PER_MINUTE = 20;
+/** What the parents' log shows as the question for something a child dictated. */
+export const VOICE_NOTE = '(voice typing)';
 
 const busy = new Set<number>();
 const recent = new Map<number, number[]>();
@@ -53,6 +56,11 @@ voice.post('/voice/transcribe',
       }
       const j = (await r.json().catch(() => ({}))) as { text?: unknown };
       const text = typeof j.text === 'string' ? j.text.replace(/\s+/g, ' ').trim().slice(0, 1000) : '';
+      // The model wrote this text for a child, so parents can read it like any other answer (the audio is not kept).
+      if (me.role === 'kid' && text) {
+        run('INSERT INTO assistant_log(member_id,question,answer) VALUES(?,?,?)', me.id, VOICE_NOTE, text);
+        emit('assistant');
+      }
       return c.json({ text });
     } finally {
       busy.delete(me.id);

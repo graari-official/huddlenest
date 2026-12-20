@@ -604,6 +604,8 @@ test('voice typing: signed-in only, WAV only, size-capped, and the audio goes to
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), { text: 'buy milk please' });
     assert.deepEqual(calls, ['http://host.docker.internal:11434/v1/audio/transcriptions']);
+    // What the model wrote down for a child is in the parents' log, like any other answer.
+    assert.deepEqual({ ...get<any>('SELECT question, answer FROM assistant_log ORDER BY id DESC LIMIT 1') }, { question: '(voice typing)', answer: 'buy milk please' });
     globalThis.fetch = (async () => { throw new Error('down'); }) as typeof fetch;
     assert.equal((await send(kidA, wav(2000))).status, 503);
   } finally {
@@ -615,7 +617,7 @@ test('saved chats: each person sees only their own; reopening gives the model it
   const { chatStore, openChat, saveTurn, beginTurn, endTurn } = await import('../chats.ts');
   const momId = get<any>("SELECT id FROM members WHERE name='Mom'")!.id;
   // The lockout test above locks Mom for 30 s; on a fast machine that lock is still active here.
-  (await import('../auth.ts')).clearMisses(`m:${momId}`);
+  (await import('../auth.ts')).clearMisses('name:mom');
   const mum = new Client(); // Mom again (her first session became the kitchen display above)
   assert.equal((await mum.call('POST', '/api/login', { name: 'Mom', secret: 'long-enough-pw' })).status, 200);
   const chat = openChat(momId, null, '  What is   on this week?  ')!;
@@ -783,4 +785,59 @@ test("kids' log: a question is kept even when the AI fails", async () => {
   assert.equal(rows.n, before + 1);
   assert.deepEqual({ ...get<any>('SELECT question, answer FROM assistant_log WHERE id=?', rows.id) }, { question: 'why is the sky blue?', answer: '(no answer: the AI was not available)' });
   Object.assign(process.env, { LLM_BASE_URL: saved.url ?? '', LLM_MODEL: saved.model ?? '' });
+});
+
+test('sign-in: a browser nobody paired cannot tell real names from made-up ones, or lock a parent out of paired devices', async () => {
+  const { ageMisses } = await import('../auth.ts');
+  const stranger = () => new Client();
+  const tries = async (name: string) => {
+    const codes: number[] = [];
+    clearMisses('ip:unknown'); // every test client shares one address; this test is about the per-name lock
+    for (let i = 0; i < 6; i++) codes.push((await stranger().call('POST', '/api/login', { name, secret: 'wrong-guess' })).status);
+    return codes;
+  };
+  assert.deepEqual(await tries('Gran'), await tries('Nobody Here')); // five misses, then locked, for both
+  // Gran's name is locked for strangers, but she still gets in on the family's paired device.
+  const paired = new Client();
+  paired.jar.set('fh_device', mom.jar.get('fh_device')!);
+  const granId = get<any>("SELECT id FROM members WHERE name='Gran'")!.id;
+  assert.equal((await paired.call('POST', '/api/login', { memberId: granId, secret: 'grans-password' })).status, 200);
+  clearMisses('name:gran');
+  clearMisses('ip:unknown');
+});
+
+test('sign-in: old typos are forgotten, so they never add up to a lock', async () => {
+  const { ageMisses, countTry, forgive } = await import('../auth.ts');
+  const key = 'ip:test-decay';
+  for (let i = 0; i < 40; i++) {
+    countTry(key, 25); // a wrong guess
+    countTry(key, 25); forgive(key, 25); // then the right one
+    ageMisses(3600_000); // an hour goes by
+  }
+  countTry(key, 25); // still not locked
+  // Without the pauses, the same guesses do lock.
+  const fast = 'ip:test-fast';
+  assert.throws(() => { for (let i = 0; i < 27; i++) countTry(fast, 25); }, /Too many tries/);
+  ageMisses(3600_000);
+});
+
+test('chores: a kid cannot tick a chore on a day it is not due; a parent can', async () => {
+  const { weekday } = await import('../time.ts');
+  const kidId = (await kidA.call('GET', '/api/bootstrap')).json.me.id;
+  const notToday = (weekday(today()) + 1) % 7;
+  const id = (await mom.call('POST', '/api/chores', { title: 'Bins out', emoji: '🗑️', points: 3, freq: 'daily', days: [notToday], memberIds: [kidId] })).json.id;
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).status, 400);
+  assert.equal((await mom.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).status, 200);
+  await mom.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: false });
+  await mom.call('DELETE', `/api/chores/${id}`);
+});
+
+test('addresses: names that are not a home address are refused (DNS rebinding)', async () => {
+  const { hostAllowed } = await import('../app.ts');
+  for (const ok of ['192.168.1.20:3001', 'localhost:3000', '[::1]:3000', 'nas:3001', 'nas.local', 'box.tail1234.ts.net', undefined]) assert.ok(hostAllowed(ok), String(ok));
+  for (const bad of ['evil.example.com:3001', '192.168.1.20.example.com', 'x.ts.net.example.com', 'family.example.org']) assert.ok(!hostAllowed(bad), bad);
+  process.env.ALLOWED_HOSTS = 'family.example.org';
+  assert.ok(hostAllowed('family.example.org'));
+  delete process.env.ALLOWED_HOSTS;
+  assert.equal((await app.request('http://evil.example.com/api/bootstrap', { headers: { host: 'evil.example.com' } })).status, 421);
 });
