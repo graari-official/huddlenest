@@ -1,6 +1,6 @@
-# Family Hub
-
-**One place for your family's days, on your own computer, with an AI helper that is made for kids and answers to parents.**
+<p align="center"><img src="docs/images/logo.svg" width="112" alt="Family Hub logo: a house with a star"></p>
+<h1 align="center">Family Hub</h1>
+<p align="center"><b>One place for your family's days, on your own computer,<br>with an AI helper that is made for kids and answers to parents.</b></p>
 
 Family Hub is a free, open-source family planner you run at home: a shared calendar, chores and stars, lists, a family
 board, a kitchen display, and an assistant your children can safely ask anything. There is no account to create with
@@ -16,7 +16,7 @@ anyone, no ads, no tracking, and no company that holds your family's data.
 | **Private** | Calendar, chats and children's data stay in one file on your computer. The AI runs there too. |
 | **Safe AI for kids** | Children get a patient helper that explains things. Parents see what was asked and set the rules. |
 
-[Try it with a made-up family](#try-it-with-a-made-up-family) · [Set it up for yours](#set-it-up-for-your-family) · [How your data stays safe](#your-familys-data-stays-home) · [Guide](docs/guide.md)
+[Try it with a made-up family](#try-it-with-a-made-up-family) · [Set it up for yours](#set-it-up-for-your-family) ([with your coding agent](#let-your-coding-agent-do-it)) · [How your data stays safe](#your-familys-data-stays-home) · [Guide](docs/guide.md)
 
 ## Being a family, together
 
@@ -141,6 +141,34 @@ To try the assistant too, set up the [local AI](docs/guide.md#local-ai) and star
 `LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=family-hub` in its environment.
 
 ## Set it up for your family
+
+### Let your coding agent do it
+
+If you use an agent such as Claude Code, Codex or Cursor on the computer that will run Family Hub, paste this. Read each
+command before you approve it.
+
+```text
+Set up Family Hub on this computer for my family. The code is at <this repo's URL>
+
+Read README.md, docs/guide.md and .env.example first and follow them. Explain each step in plain words; I may not be technical.
+
+1. Check that Git and Docker are installed and Docker is running, and that port 3001 is free. If something is missing, tell
+   me what to install and wait for me.
+2. Clone the repo into a folder that is not synced by OneDrive, Dropbox or iCloud. If the folder already exists, stop and ask.
+3. Create the data and backups folders, and copy .env.example to .env. Generate APP_SECRET and SEARXNG_SECRET without showing
+   them to me. Set TZ_NAME to my time zone and LAN_URL to this computer's home network address. On Linux, set PUID and PGID.
+4. Start it with "docker compose up -d --build" and check that http://localhost:3001 opens.
+5. Tell me the address to open, and where to find the setup code. I will create the parent account and all passwords myself.
+6. Then ask if I want the optional local AI. If yes, check this computer's graphics card, memory and free disk space, tell me
+   honestly how well it will run, and follow "Local AI" in docs/guide.md. The model is a download of about 6 GB.
+7. Finish with a short summary: what you installed, where my data and backups are, and how to stop, start and update it.
+
+Rules: never open or forward a port on my router or put this on the public internet. Never delete or overwrite an existing
+.env, data or backups folder. Don't use a cloud AI service for it. Ask me before you install software, use administrator
+rights, or change firewall or system settings.
+```
+
+### Or do it yourself
 
 You need a computer that stays on at home (Linux, macOS or Windows) with **Docker** and about 0.5 GB of free memory, or
 1 GB with web search. The planner works without any AI. The assistant, quick-add and email import also need
