@@ -1,17 +1,32 @@
 # Keeps the pinned versions (base images, CI actions, packages) up to date with reviewable pull requests.
+# Minor and patch updates come as one weekly PR per folder. Major updates wait 30 days after release (so early
+# fixes land first) and then come together in one separate PR per folder, to be tested before merging.
 version: 2
 updates:
   - package-ecosystem: npm
     directories: ["/", "/web"]
     schedule: { interval: weekly }
+    cooldown: { semver-major-days: 30 }
     groups:
       packages: { patterns: ["*"], update-types: [minor, patch] }
+      major: { patterns: ["*"], update-types: [major] }
+    ignore:
+      # @types/node follows the Node version the app runs on (24); move it with the Node upgrade, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # Stay on the Node LTS line; a new major (and only even ones become LTS) is a deliberate, tested upgrade.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { semver-major-days: 30 }
+    groups:
+      actions: { patterns: ["*"] }
