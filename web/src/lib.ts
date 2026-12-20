@@ -144,5 +144,5 @@ export function setTheme(t: Theme) {
   else document.documentElement.dataset.theme = t;
   // Keep the phone's browser bar in step: Auto restores the two device-dependent colours.
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  metas.forEach((m) => m.setAttribute('content', t === 'dark' ? '#0B1611' : t === 'light' ? '#FBF7F3' : /dark/.test(m.media) ? '#0B1611' : '#FBF7F3'));
+  metas.forEach((m) => m.setAttribute('content', t === 'dark' ? '#0A0A0A' : t === 'light' ? '#FBF7F3' : /dark/.test(m.media) ? '#0A0A0A' : '#FBF7F3'));
 }

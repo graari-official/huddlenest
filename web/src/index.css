@@ -3,7 +3,7 @@
 @source "../../modules";
 
 /* Two themes, chosen per device (Auto / Light / Dark under your avatar):
-   Light = "Warm coral": warm paper surfaces, a coral accent.  Dark = "Deep green": forest surfaces, a mint accent.
+   Light = "Warm coral": warm paper surfaces, a coral accent.  Dark = "Graari gold": near-black surfaces, bone text, a gold accent.
    Text and accent pairs are checked against WCAG AA (4.5:1). Member colours carry the personality. */
 :root {
   --bg: #fbf7f3;
@@ -32,48 +32,48 @@
 /* Dark follows the device unless this device chose a theme (data-theme on <html>, see public/theme.js). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0b1611;
-    --surface: #13221b;
-    --sunk: #1b2d24;
-    --ink: #e7f0ea;
-    --muted: #9db2a7;
-    --line: rgb(220 255 235 / 0.08);
-    --line-strong: rgb(220 255 235 / 0.17);
-    --accent: #5fd3a0;
-    --accent-soft: #173528;
-    --on-accent: #06140d;
-    --primary: #e7f0ea;
-    --on-primary: #0b1611;
-    --star: #fbbf24;
-    --star-soft: #2f2a12;
-    --good: #5fd3a0;
-    --bad: #f87171;
-    --note: #262a16;
-    --glass: rgb(11 22 17 / 0.74);
+    --bg: #0a0a0a;
+    --surface: #141311;
+    --sunk: #1f1d19;
+    --ink: #f0ebe0;
+    --muted: #a8a195;
+    --line: rgb(240 225 195 / 0.1);
+    --line-strong: rgb(240 225 195 / 0.2);
+    --accent: #c9a96e;
+    --accent-soft: #2a2317;
+    --on-accent: #0a0a0a;
+    --primary: #f0ebe0;
+    --on-primary: #0a0a0a;
+    --star: #f5b82e;
+    --star-soft: #2e2610;
+    --good: #7cc49a;
+    --bad: #f2857a;
+    --note: #262013;
+    --glass: rgb(10 10 10 / 0.76);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0b1611;
-  --surface: #13221b;
-  --sunk: #1b2d24;
-  --ink: #e7f0ea;
-  --muted: #9db2a7;
-  --line: rgb(220 255 235 / 0.08);
-  --line-strong: rgb(220 255 235 / 0.17);
-  --accent: #5fd3a0;
-  --accent-soft: #173528;
-  --on-accent: #06140d;
-  --primary: #e7f0ea;
-  --on-primary: #0b1611;
-  --star: #fbbf24;
-  --star-soft: #2f2a12;
-  --good: #5fd3a0;
-  --bad: #f87171;
-  --note: #262a16;
-  --glass: rgb(11 22 17 / 0.74);
+  --bg: #0a0a0a;
+  --surface: #141311;
+  --sunk: #1f1d19;
+  --ink: #f0ebe0;
+  --muted: #a8a195;
+  --line: rgb(240 225 195 / 0.1);
+  --line-strong: rgb(240 225 195 / 0.2);
+  --accent: #c9a96e;
+  --accent-soft: #2a2317;
+  --on-accent: #0a0a0a;
+  --primary: #f0ebe0;
+  --on-primary: #0a0a0a;
+  --star: #f5b82e;
+  --star-soft: #2e2610;
+  --good: #7cc49a;
+  --bad: #f2857a;
+  --note: #262013;
+  --glass: rgb(10 10 10 / 0.76);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.3);
   color-scheme: dark;
