@@ -258,6 +258,59 @@ test("board unread badge: counts others' new messages, clears when seen, never g
   assert.equal((await new Client().call('GET', '/api/messages/unread')).status, 401);
 });
 
+
+test('lists: parents manage lists, everyone adds and ticks items, missing items are a 404', async () => {
+  assert.equal((await kidA.call('POST', '/api/lists', { title: 'Groceries', emoji: '🛒' })).status, 403);
+  const listId = (await mom.call('POST', '/api/lists', { title: 'Groceries', emoji: '🛒' })).json.id;
+  assert.equal((await mom.call('POST', '/api/lists', { title: '', emoji: '🛒' })).status, 400);
+  assert.equal((await kidA.call('PATCH', `/api/lists/${listId}`, { title: 'Shop', emoji: '🛒' })).status, 403);
+  assert.equal((await mom.call('PATCH', `/api/lists/${listId}`, { title: 'Shopping', emoji: '🛒' })).status, 200);
+
+  const milk = (await kidA.call('POST', `/api/lists/${listId}/items`, { text: 'Milk' })).json.id;
+  const eggs = (await mom.call('POST', `/api/lists/${listId}/items`, { text: 'Eggs' })).json.id;
+  assert.equal((await mom.call('POST', `/api/lists/${listId}/items`, { text: '  ' })).status, 400);
+  assert.equal((await mom.call('POST', '/api/lists/999999/items', { text: 'Bread' })).status, 404);
+
+  assert.equal((await kidA.call('PATCH', `/api/items/${milk}`, { done: true })).status, 200);
+  assert.equal((await mom.call('PATCH', `/api/items/${eggs}`, { text: 'A dozen eggs' })).status, 200);
+  const list = (await kidA.call('GET', '/api/lists')).json.find((l: any) => l.id === listId);
+  assert.equal(list.title, 'Shopping');
+  assert.deepEqual(list.items.map((i: any) => [i.text, i.done]), [['A dozen eggs', false], ['Milk', true]]);
+  assert.equal(list.items.find((i: any) => i.id === milk).addedBy, kidId);
+
+  // Items that do not exist are a 404, not a silent success.
+  assert.equal((await mom.call('PATCH', '/api/items/999999', { done: true })).status, 404);
+  assert.equal((await mom.call('DELETE', '/api/items/999999')).status, 404);
+
+  assert.equal((await mom.call('POST', `/api/lists/${listId}/clear-done`)).status, 200);
+  assert.deepEqual((await mom.call('GET', '/api/lists')).json.find((l: any) => l.id === listId).items.map((i: any) => i.id), [eggs]);
+  assert.equal((await mom.call('DELETE', `/api/items/${eggs}`)).status, 200);
+  assert.equal((await mom.call('DELETE', `/api/items/${eggs}`)).status, 404);
+
+  assert.equal((await kidA.call('DELETE', `/api/lists/${listId}`)).status, 403);
+  assert.equal((await mom.call('DELETE', `/api/lists/${listId}`)).status, 200);
+  assert.ok(!(await mom.call('GET', '/api/lists')).json.some((l: any) => l.id === listId));
+  assert.equal((await new Client().call('GET', '/api/lists')).status, 401);
+});
+
+test('board pinning: parents only; pinned messages stay on the board; a missing message is a 404', async () => {
+  const id = (await kidA.call('POST', '/api/messages', { body: 'Wifi password is on the fridge' })).json.id;
+  assert.equal((await kidA.call('POST', `/api/messages/${id}/pin`, { pinned: true })).status, 403);
+  assert.equal((await mom.call('POST', `/api/messages/${id}/pin`, { pinned: 'yes' })).status, 400);
+  assert.equal((await mom.call('POST', `/api/messages/${id}/pin`, { pinned: true })).status, 200);
+  assert.equal((await mom.call('POST', '/api/messages/999999/pin', { pinned: true })).status, 404);
+
+  // Push it out of the recent window: a pinned message is still listed.
+  for (let i = 0; i < 85; i++) run('INSERT INTO messages(author_id,body) VALUES(?,?)', kidId, `filler ${i}`);
+  let board = (await kidA.call('GET', '/api/messages')).json;
+  assert.equal(board.find((m: any) => m.id === id)?.pinned, true);
+
+  assert.equal((await mom.call('POST', `/api/messages/${id}/pin`, { pinned: false })).status, 200);
+  board = (await kidA.call('GET', '/api/messages')).json;
+  assert.ok(!board.some((m: any) => m.id === id));
+  run("DELETE FROM messages WHERE body LIKE 'filler %'");
+  await mom.call('DELETE', `/api/messages/${id}`);
+});
 test('mentions: the rule for spotting @names', async () => {
   const { splitMentions, mentionedIds } = await import('../mentions.ts');
   const fam = [{ id: 1, name: 'Mom' }, { id: 2, name: 'Ava' }, { id: 3, name: 'Ava Rose' }, { id: 4, name: 'Ben' }];
