@@ -680,6 +680,14 @@ test('other names: parents set and see them, kids never receive them, and they i
   assert.deepEqual(cleanDrafts({ events: [{ title: 'Dentist', date: '2027-03-01', end_date: '', all_day: false, start_time: '09:00', end_time: '', location: '', notes: '', people: ['Nick', 'Dad', 'Stranger'] }] }, '2027-02-01')[0].memberIds, [dadId]);
 });
 
+test('mail: a damaged date header never stops the import', async () => {
+  const { receivedAt } = await import('../mail.ts');
+  assert.equal(receivedAt(new Date('2026-11-02T08:00:00Z')), '2026-11-02T08:00:00.000Z');
+  assert.equal(receivedAt('Mon, 2 Nov 2026 08:00:00 +0000'), '2026-11-02T08:00:00.000Z');
+  for (const bad of ['sometime last week', new Date('nonsense'), '', undefined]) {
+    assert.ok(Math.abs(Date.parse(receivedAt(bad)) - Date.now()) < 5000);
+  }
+});
 test('school email: readable text, school details only for parents, hints and audience pick the right child', async () => {
   const { emailText, hintsFor, kids, strongKids } = await import('../school.ts');
   const { readEmailResult } = await import('../llm.ts');
