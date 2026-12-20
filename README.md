@@ -1,5 +1,6 @@
 <p align="center"><img src="docs/images/logo.svg" width="112" alt="Huddlenest logo: a house with a star"></p>
 <h1 align="center">Huddlenest</h1>
+<p align="center">by Graari</p>
 <p align="center"><b>One place for your family's days, on your own computer,<br>with an AI helper that is made for kids and answers to parents.</b></p>
 
 Huddlenest is a free, open-source family planner you run at home: a shared calendar, chores and stars, lists, a family
@@ -128,7 +129,7 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone https://github.com/livingmaybe/family-hub huddlenest
+git clone https://github.com/livingmaybe/huddlenest huddlenest
 cd huddlenest
 npm install && npm --prefix web install && npm run build:web
 npm run demo
@@ -148,7 +149,7 @@ If you use an agent such as Claude Code, Codex or Cursor on the computer that wi
 command before you approve it.
 
 ```text
-Set up Huddlenest on this computer for my family. The code is at https://github.com/livingmaybe/family-hub
+Set up Huddlenest on this computer for my family. The code is at https://github.com/livingmaybe/huddlenest
 
 Read README.md, docs/guide.md and .env.example first and follow them. Explain each step in plain words; I may not be technical.
 
@@ -176,7 +177,7 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone https://github.com/livingmaybe/family-hub huddlenest
+git clone https://github.com/livingmaybe/huddlenest huddlenest
 cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set at least APP_SECRET (the file explains each setting)
