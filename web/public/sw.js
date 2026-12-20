@@ -8,8 +8,8 @@ self.addEventListener('push', (event) => {
   if (!d || typeof d !== 'object') d = {};
   const title = typeof d.title === 'string' && d.title ? d.title : 'Huddlenest';
   const options = {
-    icon: '/icon-192-coral.png',
-    badge: '/icon-192-coral.png',
+    icon: '/icon-192-line.png',
+    badge: '/icon-192-line.png',
     data: { url: typeof d.url === 'string' ? d.url : undefined },
   };
   if (typeof d.body === 'string') options.body = d.body;

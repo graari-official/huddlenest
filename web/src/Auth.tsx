@@ -10,7 +10,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-const Logo = () => <img src="/icon.svg" alt="" className="mx-auto mb-4 size-16 rounded-2xl shadow-card" />;
+const Logo = () => <img src="/icon-line.svg" alt="" className="mx-auto mb-4 size-16 rounded-2xl shadow-card" />;
 
 export function Setup({ onDone, timezone }: { onDone: () => void; timezone: string }) {
   const [f, setF] = useState({ code: '', familyName: '', name: '', password: '', color: 'teal', emoji: '🦊' });
