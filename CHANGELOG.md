@@ -1,0 +1,36 @@
+# Changelog
+
+What changed in each [release](https://github.com/graari-official/huddlenest/releases), newest first. How to update: [Upgrade](docs/guide.md#upgrade).
+
+Every release says whether it changes the database. After such an update, the only way back to an older version is to restore a backup made before it.
+
+## Unreleased
+
+Nothing yet.
+
+## 1.0.0
+
+The first release: a private family planner that runs on your own computer.
+
+**Database changes:** none if you already run Huddlenest from `main`. Back up before you update all the same.
+
+### What's in it
+
+- **Plan together:** a shared calendar with a colour for each person, repeating events and a feed for your phone's calendar app; lists; reminders; and a family board.
+- **Chores and stars:** kids earn stars for rewards, and everyone's stars count toward a family quest.
+- **Kitchen display:** turns a spare tablet into a shared screen that can't open anyone's inbox or settings.
+- **An AI helper that runs at home (optional):** it explains things to kids, drafts events, chores and list items for a person to confirm, and lets parents see every question a child asks.
+- **School emails become events (optional):** the local AI finds the dates, and a parent decides what goes on the calendar.
+- **Web search (optional, off by default):** only a short search phrase leaves your house. Kids' search has its own switch and a list of sites that parents control.
+- **Phones and tablets:** installs from the browser, with notifications, voice typing, and light and dark themes.
+- **Add-on modules:** extra pages, calendar items and games, each from its own repository. With several games installed, there is a page to choose from.
+
+### Good to know
+
+- You need Docker on a computer that stays on. The AI features also need Ollama and a model of about 6 GB.
+- Huddlenest is made for your home network or a private network such as Tailscale. Never put it on the open internet.
+- A small local AI is not a perfect filter for kids. The parents' log is there for that reason. More under [Known limits](SECURITY.md#known-limits).
+
+### Already running Huddlenest from `main`?
+
+Follow **Upgrade** in the [guide](docs/guide.md#upgrade). It moves you from `main` to this release, and later updates work the same way.
