@@ -129,7 +129,7 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.0.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 npm install && npm --prefix web install && npm run build:web
 npm run demo
@@ -155,7 +155,8 @@ Read README.md, docs/guide.md and .env.example first and follow them. Explain ea
 
 1. Check that Git and Docker are installed and Docker is running, and that port 3001 is free. If something is missing, tell
    me what to install and wait for me.
-2. Clone the repo into a folder that is not synced by OneDrive, Dropbox or iCloud. If the folder already exists, stop and ask.
+2. Clone the latest release (its version tag, not the main branch) into a folder that is not synced by OneDrive, Dropbox or
+   iCloud. If the folder already exists, stop and ask.
 3. Create the data and backups folders, and copy .env.example to .env. Generate APP_SECRET and SEARXNG_SECRET without showing
    them to me. Set TZ_NAME to my time zone and LAN_URL to this computer's home network address. On Linux, set PUID and PGID.
 4. Start it with "docker compose up -d --build" and check that http://localhost:3001 opens.
@@ -180,13 +181,16 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.0.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set APP_SECRET, or it will not start (the file explains each setting)
 docker compose up -d --build
 docker compose logs --tail 30 # the first run prints the setup code
 ```
+
+This installs a [release](https://github.com/graari-official/huddlenest/releases), a version that stays put until you choose
+to [update](docs/guide.md#upgrade). Git's note about a "detached HEAD" is expected.
 
 On Linux, if the log says `unable to open database file`, the app can't write to your folders: run `id -u` and `id -g`, put
 the two numbers in `.env` as `PUID` and `PGID`, and run `docker compose up -d` again.
@@ -228,7 +232,7 @@ setting. In short:
 | `web/` | The app (React, Vite, Tailwind), served by the API as static files. |
 | `assistant/` | The assistant engine: no dependencies, reusable in other apps ([README](assistant/README.md)). |
 | `modules/` | Optional modules, each cloned from its own repo ([README](modules/README.md)). |
-| `docs/` | The [guide](docs/guide.md), [how it's built](docs/architecture.md) and the screenshots. |
+| `docs/` | The [guide](docs/guide.md), [how it's built](docs/architecture.md), [how to release](docs/releasing.md) and the screenshots. |
 
 ```sh
 npm install; npm --prefix web install

@@ -228,9 +228,33 @@ unavailable. Config lives in `searxng/settings.yml`.
 - **Restore:** stop the container, copy a `hub-YYYY-MM-DD-HHMM.db` over `data/hub.db`, start it again.
 - **Treat snapshots as private.** They hold the whole family's data, including kids' questions and the private links
   of calendar feeds.
-- **Upgrade:** copy `data/hub.db` somewhere safe, then `git pull` (and `git -C modules/<name> pull` for each
-  module) and `docker compose up -d --build`. Database
-  changes are applied automatically on start.
+- **Upgrade:** see [below](#upgrade).
+
+### Upgrade
+
+Each [release](https://github.com/graari-official/huddlenest/releases) has notes on what changed and whether it changes the
+database. The app never checks for updates itself. To hear about them, open the repository on GitHub and choose
+Watch → Custom → Releases.
+
+Read the notes, then run this in the `huddlenest` folder, with the version you want in place of `v1.0.0`:
+
+```sh
+docker compose stop
+cp data/hub.db hub-before-update.db    # your way back; overwrites the copy from last time
+git fetch --tags
+git checkout v1.0.0
+docker compose up -d --build
+```
+
+If you use modules, run `git -C modules/<name> pull` for each one before the last command. Database changes are applied
+automatically on start.
+
+**Going back** to the version you had: `docker compose stop`, `git checkout` that version, copy `hub-before-update.db` over
+`data/hub.db` if the release changed the database, then `docker compose up -d --build`. Anything added since the update is
+lost when you restore the copy.
+
+`main` is where work happens between releases. It may change the database in ways a release can't read yet, so don't run your
+family on it.
 
 ## Forgot a password
 

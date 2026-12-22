@@ -162,6 +162,8 @@ Kids' search, when a parent turns it on, drops every result that is not on the p
 - A new API route: copy a small one in `server/api-misc.ts`, and add a test to `server/test/core.test.ts` showing a
   kid and the kitchen display are refused where they should be.
 - A database change: add a migration to the list in `server/db.ts`; never edit one that has shipped.
+- Anything a family would notice: add a line under Unreleased in [CHANGELOG.md](../CHANGELOG.md). [How releases
+  work](releasing.md).
 - A change to what the assistant says or how it sorts: `assistant/src/prompts.ts` and `assistant/src/router.ts`, then
   run both the unit tests and the evaluation against a real model (see the README).
 - A new feature that not every family wants: write it as a [module](../modules/README.md).

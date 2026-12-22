@@ -19,6 +19,8 @@ Self-hosted family planner, **open source (public repo)**. See README.md for lay
 - Demo: `npm run demo` (`server/demo.ts`) runs the app with a made-up family in a temporary database. README screenshots (`docs/images/`) come from it: never take them from a real family's app.
 - Tests: `npm test` (on Node 22 add `--experimental-strip-types`). Keep permission and ledger tests passing. `npm run smoke` (after the web build, also in CI) starts the demo and calls the app and main API routes; add new read routes to `scripts/smoke.mjs`.
 - Deploy: `docker compose up -d --build` in this folder. Data in `data/hub.db`; back it up before schema changes.
+- Releases: families install tagged releases, not `main`. Follow docs/releasing.md; add a line under Unreleased in
+  `CHANGELOG.md` for anything a family would notice. `scripts/check-release.mjs` (in CI) keeps the version numbers the same.
 - Rules that must hold: every write is permission-checked on the server by role; stars only change through
   the ledger; no external network calls from the app except the configured IMAP host, the local AI and
   (parents only, opt-in) the SearXNG container at `SEARCH_URL` (`server/search.ts`: search words only, never fetch result pages);

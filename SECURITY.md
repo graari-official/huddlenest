@@ -7,7 +7,9 @@ security reports are very welcome.
 
 Please **do not open a public issue**. Use GitHub's private vulnerability reporting instead: the repository's
 **Security** tab → **Report a vulnerability**. Include what you found, how to reproduce it, and which version
-(commit) you tested. You'll get a reply as soon as possible; this is a volunteer project.
+(release or commit) you tested. You'll get a reply as soon as possible; this is a volunteer project.
+
+Fixes go into a new [release](https://github.com/graari-official/huddlenest/releases). Only the latest release gets them.
 
 ## Running it safely
 
@@ -16,7 +18,7 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 - Set a long random `APP_SECRET` in `.env` and keep `.env` and `data/` out of git and out of cloud-synced folders.
 - Back up `data/hub.db` *and* `.env` together: without `APP_SECRET` the saved mailbox password and push keys
   can't be decrypted.
-- Keep the image up to date (`git pull`, then `docker compose up -d --build`).
+- Keep up with releases: [how to upgrade](docs/guide.md#upgrade), and how to be told about new ones.
 
 ## How it protects your family
 

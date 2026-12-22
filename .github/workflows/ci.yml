@@ -25,6 +25,8 @@ jobs:
         run: npm run smoke
       - name: No private files committed
         run: node scripts/check-private.mjs --all
+      - name: One version number everywhere (docs/releasing.md)
+        run: node scripts/check-release.mjs
 
   secrets:
     runs-on: ubuntu-latest
