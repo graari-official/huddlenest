@@ -1,6 +1,9 @@
 @import 'tailwindcss';
-/* Optional modules (../../modules/<name>/web) use these classes too; the folder is git-ignored, so name it. */
-@source "../../modules";
+/* Optional modules (../../modules/<name>/web) use these classes too. The folder is git-ignored, and Tailwind skips
+   git-ignored files unless the pattern names them: a plain folder or ** finds nothing in a git checkout (Docker has
+   no .gitignore, so it works there). These cover web/ and one folder down; add a line for anything deeper. */
+@source "../../modules/*/web/*.{ts,tsx}";
+@source "../../modules/*/web/*/*.{ts,tsx}";
 
 /* Two themes, chosen per device (Auto / Light / Dark under your avatar):
    Light = "Warm coral": warm paper surfaces, a coral accent.  Dark = "Graari gold": near-black surfaces, bone text, a gold accent.
