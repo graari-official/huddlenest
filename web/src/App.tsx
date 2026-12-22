@@ -14,7 +14,7 @@ import { Assistant } from './Assistant';
 import { moduleTopics, planPages, playPages } from './modules';
 import { syncPush } from './Notifications';
 import { useBoardUnread, useInboxCount, useStars } from './shared';
-import { BackToMore, Badge, BottomBar, MorePage, PlanSwitch, SideMenu, bottomItems, sideGroups, useKidsQuestionsNew, usePlanMemory } from './Nav';
+import { BackToGames, BackToMore, Badge, BottomBar, GAMES, GamesPage, MorePage, PlanSwitch, SideMenu, bottomItems, hasGameChooser, sideGroups, useKidsQuestionsNew, usePlanMemory } from './Nav';
 import { Avatar, Btn, confetti, cx } from './ui';
 import { Emoji } from './Emoji';
 
@@ -51,7 +51,7 @@ const TOPICS: Record<string, string[]> = {
 };
 // Kids can open Lists by link even though it has no tab of its own.
 // Module pages for everyone are reachable by link only; kids have no Plan tab.
-// Play pages (games): a game is kids' fourth tab; parents reach them from More.
+// Play pages (games): kids' fourth tab; parents reach them from More. With several, both open a chooser first.
 const KID_PAGES = ['today', 'board', 'ask', 'calendar', 'stars', 'lists', ...[...planPages, ...playPages].filter((p) => !p.parentsOnly).map((p) => p.id)];
 const PARENT_PAGES = [...KID_PAGES, ...[...planPages, ...playPages].filter((p) => p.parentsOnly).map((p) => p.id), 'more', 'settings', 'ai', 'setup', 'inbox'];
 const readTab = () => location.hash.replace(/^#\/?/, '') || 'today';
@@ -105,7 +105,8 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
   const kidsNew = useKidsQuestionsNew(isParent);
   const boardUnread = useBoardUnread(me.role !== 'kiosk').data?.n ?? 0;
   // The page this person can actually see: anything else (an old link, a parents-only page for a kid) shows Today.
-  const view = (isParent ? PARENT_PAGES : KID_PAGES).includes(tab) ? tab : 'today';
+  const chooser = hasGameChooser(isParent);
+  const view = (isParent ? PARENT_PAGES : KID_PAGES).includes(tab) || (chooser && tab === GAMES) ? tab : 'today';
   const lastPlan = usePlanMemory(view);
   useEffect(() => { if (me.role !== 'kiosk') void syncPush(); }, [me.id, me.role]);
   if (me.role === 'kiosk') return <App.Provider value={ctx}><Kiosk canTick={boot.kioskTick !== false} /></App.Provider>;
@@ -116,7 +117,8 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
   const page =
     view === 'calendar' ? <>{isParent && <PlanSwitch current="calendar" />}<Calendar /></>
     : ModulePage ? <>{isParent && <PlanSwitch current={view} />}<ModulePage /></>
-    : PlayPage ? <>{isParent && <BackToMore />}<PlayPage /></>
+    : PlayPage ? <>{chooser ? <BackToGames /> : isParent && <BackToMore />}<PlayPage /></>
+    : view === GAMES ? <>{isParent && <BackToMore />}<GamesPage /></>
     : view === 'more' ? <MorePage />
     : view === 'stars' ? <>{isParent && <BackToMore />}<StarsPage /></>
     : view === 'lists' ? <>{isParent && <BackToMore />}<Lists /></>

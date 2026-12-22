@@ -45,9 +45,22 @@ Call `emit('<topic>')` after a write so open screens refresh.
 | Field | What it does |
 |---|---|
 | `planPages` | Pages listed under Plan next to Calendar (`#/<id>`); `parentsOnly` hides them from kids. |
-| `playPages` | Things to do rather than plan, such as games (`#/<id>`, optional `sub` line): the first is kids' fourth tab in place of Calendar (which Today links to); a row in parents' More. |
+| `playPages` | Things to do rather than plan, such as games (`#/<id>`, optional `sub` line): kids' fourth tab in place of Calendar (which Today links to), and a row in parents' More. With more than one, from this module or others, both open a Games page to choose from (see below). |
 | `calendar` | `useSpans()`, a hook returning multi-day items drawn on the calendar in each person's colour, and the `Detail` sheet that opens when one is tapped. |
 | `topics` | Live-update topics → React Query keys to refresh. |
+
+**Several games.** Give each game its own entry in `playPages`, in one module or across several. Huddlenest builds the
+chooser and the way back to it, so a module needs no picker of its own:
+
+```tsx
+playPages: [
+  { id: 'gems', label: 'Gems', sub: 'Swap gems to make rows of three', icon: Gem, component: Gems },
+  { id: 'memory', label: 'Memory', sub: 'Find the matching pairs', icon: Brain, component: Memory },
+],
+```
+
+`id` is the game's address and must be unique across modules (`all-games` is taken by the chooser). `parentsOnly: true`
+leaves a game out of kids' Games page. Anyone with just one game goes straight to it.
 
 The rules in Huddlenest's `CLAUDE.md` apply to modules too: permission-checked writes, no outside network calls,
 no CDN assets, and no family's real details in a module that might be shared.
