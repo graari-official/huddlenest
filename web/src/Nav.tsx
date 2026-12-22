@@ -1,9 +1,9 @@
 // Navigation model. One rule: the first three places are the same for everyone (Today, Board, Ask);
-// the last two are yours. Kids get Calendar (or a module's game, if there is one: Calendar is then reached from Today) and Stars; parents get Plan (Calendar + module pages such as Travel) and More (Stars, Lists, AI management, Set up a device, Settings).
+// the last two are yours. Kids get Calendar (or a module's game, or Games when there are several to choose from: Calendar is then reached from Today) and Stars; parents get Plan (Calendar + module pages such as Travel) and More (Stars, Lists, AI management, Set up a device, Settings).
 // The top bar only holds things about you: the Inbox (parents) and your avatar.
 import type { ComponentType, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Ellipsis, Home, ListChecks, Mail, MessageCircle, Settings as Cog, Lightbulb, Star, Cpu, TabletSmartphone } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Ellipsis, Gamepad2, Home, ListChecks, Mail, MessageCircle, Settings as Cog, Lightbulb, Star, Cpu, TabletSmartphone } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, useApp } from './lib';
 
@@ -24,8 +24,14 @@ export interface NavItem { id: string; label: string; icon: Icon; href: string; 
 const PLAN_KEY = 'fh-plan';
 /** The Plan tab: Calendar, then any pages modules add (Travel, for example). */
 const PLAN = ['calendar', ...planPages.map((p) => p.id)];
-/** Play pages (games from modules): kids' fourth tab (instead of Calendar), parents' More. */
-const PLAY = playPages.map((p) => p.id);
+/** The game chooser's address. Module pages must not use it. */
+export const GAMES = 'all-games';
+/** Play pages (games from modules) and their chooser: kids' fourth tab (instead of Calendar), parents' More. */
+const PLAY = [GAMES, ...playPages.map((p) => p.id)];
+/** The games this person may open. */
+const gamesFor = (isParent: boolean) => playPages.filter((p) => isParent || !p.parentsOnly);
+/** With one game, menus open it directly; with several, they open the chooser. */
+export const hasGameChooser = (isParent: boolean) => gamesFor(isParent).length > 1;
 const readPlan = () => {
   try {
     const v = localStorage.getItem(PLAN_KEY) ?? '';
@@ -60,9 +66,10 @@ export function bottomItems(isParent: boolean, boardUnread: number, lastPlan: st
     : [...shared, kidsFourth(), { id: 'stars', label: 'Stars', icon: Star, href: '#/stars', active: ['stars'] }];
 }
 
-/** Kids' fourth tab: the game when a module adds one (Calendar is then reached from Today), else Calendar. */
+/** Kids' fourth tab: the game when modules add one, or Games when they add several (Calendar is then reached from Today), else Calendar. */
 function kidsFourth(): NavItem {
-  const p = playPages.find((x) => !x.parentsOnly);
+  if (hasGameChooser(false)) return { id: GAMES, label: 'Games', icon: Gamepad2, href: `#/${GAMES}`, active: PLAY };
+  const p = gamesFor(false)[0];
   return p
     ? { id: p.id, label: p.label, icon: p.icon, href: `#/${p.id}`, active: PLAY }
     : { id: 'calendar', label: 'Calendar', icon: CalendarDays, href: '#/calendar', active: ['calendar'] };
@@ -73,9 +80,12 @@ export function sideGroups(isParent: boolean, boardUnread: number, inboxCount: n
   const one = (id: string, label: string, icon: Icon, badge?: number): NavItem => ({ id, label, icon, href: `#/${id}`, active: [id], badge });
   const main = [one('today', 'Today', Home), one('board', 'Board', MessageCircle, boardUnread), one('ask', 'Ask', Lightbulb)];
   if (!isParent) return [[...main, kidsFourth(), one('stars', 'Stars', Star)]];
+  const games: NavItem[] = hasGameChooser(true)
+    ? [{ ...one(GAMES, 'Games', Gamepad2), active: PLAY }]
+    : playPages.map((p) => one(p.id, p.label, p.icon));
   return [
     [...main, one('calendar', 'Calendar', CalendarDays), ...planPages.map((p) => one(p.id, p.label, p.icon))],
-    [one('stars', 'Stars', Star), ...playPages.map((p) => one(p.id, p.label, p.icon)), one('lists', 'Lists', ListChecks), one('inbox', 'Inbox', Mail, inboxCount), one('ai', 'AI management', Cpu, kidsNew), one('setup', 'Set up a device', TabletSmartphone), one('settings', 'Settings', Cog)],
+    [one('stars', 'Stars', Star), ...games, one('lists', 'Lists', ListChecks), one('inbox', 'Inbox', Mail, inboxCount), one('ai', 'AI management', Cpu, kidsNew), one('setup', 'Set up a device', TabletSmartphone), one('settings', 'Settings', Cog)],
   ];
 }
 
@@ -158,6 +168,37 @@ export function BackToMore() {
   );
 }
 
+/** The way back from a game to the chooser (every screen size: the desktop menu lists only Games). */
+export function BackToGames() {
+  return (
+    <a href={`#/${GAMES}`} className="-ml-1 mb-3 inline-flex min-h-9 items-center gap-0.5 rounded-lg pr-2 text-sm font-medium text-muted hover:text-ink">
+      <ChevronLeft size={18} /> Games
+    </a>
+  );
+}
+
+/** The game chooser: every game this person may open. */
+export function GamesPage() {
+  const { isParent } = useApp();
+  return (
+    <div className="rise mx-auto max-w-2xl">
+      <h1 className="text-3xl font-bold">Games</h1>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {gamesFor(isParent).map((p) => (
+          <a key={p.id} href={`#/${p.id}`} className="card flex min-h-24 items-center gap-4 p-4 transition hover:bg-sunk">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sunk text-ink"><p.icon size={28} strokeWidth={1.75} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-semibold">{p.label}</span>
+              {p.sub && <span className="block text-sm text-muted">{p.sub}</span>}
+            </span>
+            <ChevronRight size={18} className="shrink-0 text-muted" />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function MorePage() {
   const { familyName, isParent } = useApp();
   const kidsNew = useKidsQuestionsNew(isParent);
@@ -174,7 +215,9 @@ export function MorePage() {
       <h1 className="text-3xl font-bold">More</h1>
       <div className="card mt-5 divide-y divide-line overflow-hidden">
         <Row href="#/stars" icon={Star} title="Stars" sub="Chores, rewards and the family quest" />
-        {playPages.map((p) => <Row key={p.id} href={`#/${p.id}`} icon={p.icon} title={p.label} sub={p.sub ?? ''} />)}
+        {hasGameChooser(true)
+          ? <Row href={`#/${GAMES}`} icon={Gamepad2} title="Games" sub={playPages.map((p) => p.label).join(', ')} />
+          : playPages.map((p) => <Row key={p.id} href={`#/${p.id}`} icon={p.icon} title={p.label} sub={p.sub ?? ''} />)}
         <Row href="#/lists" icon={ListChecks} title="Lists" sub="Groceries, to-dos and packing" />
         <Row href="#/ai" icon={Cpu} title="AI management" badge={kidsNew}
           sub={kidsNew ? `${kidsNew} kids’ question${kidsNew === 1 ? '' : 's'} worth a look` : 'Kids’ questions, the assistant and the local AI'} />

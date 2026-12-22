@@ -11,7 +11,7 @@ export type Icon = ComponentType<{ size?: number; strokeWidth?: number; classNam
 
 /** A page of its own, listed under Plan next to Calendar (parents' Plan tab; the desktop side menu). */
 export interface ModulePage {
-  /** The address: #/<id>. Must not clash with Huddlenest's own pages. */
+  /** The address: #/<id>. Must not clash with Huddlenest's own pages (`all-games` is the game chooser). */
   id: string;
   label: string;
   /** One line under the label where a Play page is listed, e.g. "Swap gems to make rows of three". */
@@ -46,7 +46,11 @@ export interface WebModule {
   /** Live-update topics the server emits → React Query keys to refresh, e.g. { trips: ['trips'] }. */
   topics?: Record<string, string[]>;
   planPages?: ModulePage[];
-  /** Things to do rather than plan (games). The first is kids' fourth tab (in place of Calendar, which Today links to); parents find them in More. */
+  /**
+   * Things to do rather than plan (games), one entry each. They take kids' fourth tab (in place of Calendar, which
+   * Today links to) and a row in parents' More. Someone with one game goes straight to it; with several, counting
+   * every module's, they choose on a Games page, listed by module folder name, then in this order.
+   */
   playPages?: ModulePage[];
   calendar?: {
     /** A React hook: everything to draw (the calendar filters by date range and person). */
