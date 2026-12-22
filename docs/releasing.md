@@ -22,7 +22,7 @@ last tag, fix it there, release that, and bring the fix to `main` too.
 ## While you work
 
 Add a line under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md) for anything a family would notice. Write it for a
-parent, not a developer.
+parent, not a developer. Keep each item on one line: GitHub's release page shows every line break.
 
 ## Making a release
 
