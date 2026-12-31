@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Mail, Pin, Plus, Lightbulb, RefreshCw } from 'lucide-react';
+import { ChevronRight, Mail, Pin, Plus, Lightbulb } from 'lucide-react';
 import { type EventDraft, type Occ, addDays, api, covers, fmt, nowIn, useApp } from './lib';
 import { ChoreList, EventRow, QuestBar, type Redemption, useChores, useEvents, useInboxCount, useRewards, useStars } from './shared';
 import { EventDetail, EventSheet, blankEvent } from './EventSheet';
@@ -8,7 +8,7 @@ import { Avatar, AvatarStack, Btn, IconBtn, SectionTitle, useBusy } from './ui';
 import { Emoji } from './Emoji';
 import { calendarSources } from './modules';
 import type { CalendarSpan } from './sdk';
-import { HISTORY, SCIENCE, WORDS, pick } from './learning';
+import { Learning } from './Learn';
 
 export function Today() {
   const { me, isParent, today, tz, byId, go } = useApp();
@@ -206,46 +206,6 @@ function ParentGlance() {
     </>}
     {openSpan && Detail && <Detail span={openSpan} onClose={() => setOpenSpan(null)} />}
   </>;
-}
-
-// ---- Kids: something to learn, one of each every day ----
-function Learning() {
-  const { today } = useApp();
-  const [n, setN] = useState({ s: 0, h: 0, w: 0 });
-  const next = (k: 's' | 'h' | 'w') => setN((x) => ({ ...x, [k]: x[k] + 1 }));
-  const sci = pick(SCIENCE, today, n.s);
-  const hist = pick(HISTORY, today, n.h);
-  const word = pick(WORDS, today, n.w);
-  return (
-    <section>
-      <SectionTitle>Learn something</SectionTitle>
-      {/* Phones and tablets: swipe sideways (the next card peeks in), so chores stay close. Large screens: three columns. */}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:[&>*]:w-[45%] lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&>*]:w-[85%] [&>*]:shrink-0 [&>*]:snap-center lg:[&>*]:w-auto">
-        <LearnCard label="Science" emoji={sci.emoji} onNext={() => next('s')}><p className="text-lg leading-snug">{sci.text}</p></LearnCard>
-        <LearnCard label="History" emoji={hist.emoji} onNext={() => next('h')}><p className="text-lg leading-snug">{hist.text}</p></LearnCard>
-        <LearnCard label="Word of the day" emoji="📖" onNext={() => next('w')}>
-          <p><span className="text-2xl font-bold">{word.word}</span> <span className="text-sm text-muted italic">{word.kind}</span></p>
-          <p className="mt-1 text-lg leading-snug">{word.meaning}</p>
-          <p className="mt-2 text-muted italic">“{word.example}”</p>
-        </LearnCard>
-      </div>
-    </section>
-  );
-}
-
-function LearnCard({ label, emoji, onNext, children }: { label: string; emoji: string; onNext: () => void; children: ReactNode }) {
-  return (
-    <div className="card flex flex-col p-4">
-      <div className="mb-2 flex items-center gap-2">
-        <Emoji e={emoji} size={32} />
-        <span className="text-sm font-semibold tracking-wide text-accent uppercase">{label}</span>
-      </div>
-      <div className="flex-1" aria-live="polite">{children}</div>
-      <div className="mt-3 flex justify-end">
-        <Btn small kind="ghost" onClick={onNext}><RefreshCw size={14} /> Another one</Btn>
-      </div>
-    </div>
-  );
 }
 
 function QuickAdd({ onDraft, onManual }: { onDraft: (d: EventDraft) => void; onManual: () => void }) {

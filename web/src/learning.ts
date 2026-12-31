@@ -1,6 +1,6 @@
-// Kids' "Learn something" cards on Today: hand-written, checked facts for young readers (about 6 to 9).
+// "Learn something" cards on the kids' Today and the kitchen display: hand-written, checked facts for young readers (about 6 to 9).
 // No AI: everything a child reads here was written and checked by a person. One of each kind per day, the same
-// for every child (so siblings can talk about it), with "Another one" to see more.
+// for every child (so siblings can talk about it), with "Another one" on Today to see more.
 
 export interface Fact { emoji: string; text: string }
 export interface Word { word: string; kind: 'noun' | 'verb' | 'adjective'; meaning: string; example: string }
