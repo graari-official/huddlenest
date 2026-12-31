@@ -169,7 +169,7 @@ words; a person confirms every draft, and the normal permission checks apply (a 
 Inbox). It knows the calendar for the next 60 days, chores, stars and lists (kids only see their own
 chores and stars), and keeps long-term memories per person and for the family.
 
-A parent can give it a name in More → AI management, for example Sunny. The Ask page then says "Ask Sunny", it uses
+A parent can give it a name in More → AI management, for example Sunny. The menu then says "Sunny" instead of "Ask", and it uses
 the name when someone asks who it is, and people can start with "Hey Sunny, …". The name can't be one a family member
 already uses. Leave it empty to go back to no name.
 

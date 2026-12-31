@@ -67,7 +67,7 @@ assistantApi.put('/assistant/settings', requireParent, async (c) => {
   setMeta('assistant.kid_note', b.kidNote);
   if (b.name !== undefined && b.name !== assistantName()) {
     setMeta('assistant.name', b.name);
-    emit('settings'); // open Ask pages show the new name
+    emit('settings'); // open pages show the new name, menu included
   }
   return c.json({ ok: true });
 });

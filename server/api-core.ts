@@ -42,6 +42,7 @@ core.get('/bootstrap', (c) => {
     me: me ? { id: me.id, name: me.name, role: me.role, color: me.color, emoji: me.emoji } : null,
     timezone: getZone(),
     kioskTick: getMeta('kiosk.tick') !== '0',
+    assistantName: me ? assistantName() : '', // the menu's name for Ask
   });
 });
 
