@@ -1,6 +1,6 @@
 {
   "name": "huddlenest",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "homepage": "https://graari.com/huddlenest/",
   "repository": "github:graari-official/huddlenest",
@@ -22,17 +22,22 @@
     "@hono/node-server": "^2.1.13",
     "hono": "^5.0.3",
     "html-to-text": "^10.0.1",
+    "htmlparser2": "^10.1.0",
     "imapflow": "^2.15.0",
-    "mailparser": "^3.15.5",
+    "mailparser": "^3.15.17",
     "unpdf": "^1.0.0",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/html-to-text": "^9.0.4",
-    "@types/mailparser": "^3.10.0",
     "@types/node": "^24.0.0",
     "@types/web-push": "^3.6.4",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "htmlparser2": {
+      "domutils": "^4.1.2"
+    }
   }
 }

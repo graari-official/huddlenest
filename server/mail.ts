@@ -7,7 +7,7 @@ import { emit } from './http.ts';
 import { extractFromEmail } from './llm.ts';
 import { decrypt } from './secrets.ts';
 import { notify, parentIds } from './push.ts';
-import { emailText } from './school.ts';
+import { emailText, MAX_EMAIL_CHARS } from './school.ts';
 
 const MAX_ATTEMPTS = 6;
 const MAX_BODY = 24_000;
@@ -53,8 +53,13 @@ async function pdfText(buf: Buffer): Promise<string> {
   }
 }
 
-async function bodyOf(mail: Awaited<ReturnType<typeof simpleParser>>): Promise<string> {
-  let text = emailText(mail.text, mail.html);
+/** Reads one downloaded email. Only text and attachments are used, so the parser skips the work for showing it as a page. */
+export const parseMail = (source: Buffer) =>
+  simpleParser(source, { maxHtmlLengthToParse: MAX_EMAIL_CHARS, skipImageLinks: true, skipTextToHtml: true });
+
+export async function bodyOf(mail: Awaited<ReturnType<typeof simpleParser>>): Promise<string> {
+  // When the parser gives up on the HTML part, mail.text holds only the other parts, such as a mailing list's footer.
+  let text = emailText(mail.textConversionError && mail.html ? '' : mail.text, mail.html);
   for (const a of (mail.attachments || []).filter((a) => a.contentType === 'application/pdf' && a.content.length <= MAX_PDF_BYTES).slice(0, 4)) {
     const t = await pdfText(a.content);
     if (t) text += `\n\n[Attachment: ${a.filename ?? 'PDF'}]\n${t}`;
@@ -89,7 +94,7 @@ async function fetchNew(): Promise<number> {
         const msg = await imap.fetchOne(String(uid), { source: true, envelope: true }, { uid: true });
         if (!msg || !msg.source || msg.source.length > MAX_MAIL_BYTES) continue;
         try {
-          const mail = await simpleParser(msg.source);
+          const mail = await parseMail(msg.source);
           run(
             'INSERT OR IGNORE INTO emails(message_id,subject,sender,received_at,body) VALUES(?,?,?,?,?)',
             mail.messageId || msg.envelope?.messageId || `uid-${cfg.folder}-${uid}`,
