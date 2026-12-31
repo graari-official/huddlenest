@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Car, LogOut, MapPin, Monitor, Pin } from 'lucide-react';
-import { type Occ, addDays, api, covers, fmt, nowIn, useApp } from './lib';
+import { Car, LogOut, MapPin, Monitor, Moon, Pin, Sun, SunMoon } from 'lucide-react';
+import { type Occ, type Theme, addDays, api, covers, fmt, getTheme, nowIn, setTheme, useApp } from './lib';
 import { ChoreList, QuestBar, eventColor, useChores, useEvents, useStars } from './shared';
 import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, useBusy } from './ui';
 import { timeRange } from './lib';
@@ -88,11 +88,38 @@ function Groceries({ onAll }: { onAll: () => void }) {
   );
 }
 
+const LOOKS = [
+  ['light', 'Light', 'Always light', Sun],
+  ['dark', 'Dark', 'Always dark', Moon],
+  ['auto', 'Auto', 'Follows this device’s own setting', SunMoon],
+] as const;
+/** Light or dark, for this screen only: the same saved choice as Appearance under a person's avatar, which the display doesn't have. */
+function Appearance({ onClose }: { onClose: () => void }) {
+  const [theme] = useState<Theme>(getTheme);
+  return (
+    <Sheet title="Appearance" onClose={onClose}>
+      <div className="grid grid-cols-3 gap-3">
+        {LOOKS.map(([id, label, hint, Icon]) => (
+          <button key={id} type="button" aria-pressed={id === theme} onClick={() => { setTheme(id); onClose(); }}
+            className={cx('card flex min-h-32 flex-col items-center justify-center gap-1 p-3 text-center transition', id === theme ? '!border-accent ring-1 ring-accent ring-inset' : 'hover:bg-sunk')}>
+            <Icon size={28} className={id === theme ? 'text-accent' : 'text-muted'} aria-hidden />
+            <span className="text-lg font-semibold">{label}</span>
+            <span className="text-sm text-muted">{hint}</span>
+          </button>
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
+const quiet = 'flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted opacity-60 transition hover:bg-sunk hover:opacity-100 focus-visible:opacity-100';
+
 export function Kiosk({ canTick }: { canTick: boolean }) {
   const { today, tz, familyName, kids, byId, signOut } = useApp();
   useWakeLock();
   const now = useClock(tz);
   const [leaving, setLeaving] = useState(false);
+  const [styling, setStyling] = useState(false);
   const [view, show] = useKioskView();
   const shown = useKioskPhotos();
   const hasPhotos = shown.length > 0;
@@ -191,10 +218,10 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
           </div>
         </div>
         <KioskNav view={view} onChange={show} />
-        <button onClick={() => setLeaving(true)} aria-label="Exit kitchen display"
-          className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted opacity-60 transition hover:bg-sunk hover:opacity-100 focus-visible:opacity-100">
-          <LogOut size={16} /> Exit
-        </button>
+        <div className="flex">
+          <button onClick={() => setStyling(true)} aria-label="Appearance: light or dark" className={quiet}><SunMoon size={20} /></button>
+          <button onClick={() => setLeaving(true)} aria-label="Exit kitchen display" className={quiet}><LogOut size={16} /> Exit</button>
+        </div>
       </header>
 
       {view === 'week' && <KioskWeek />}
@@ -220,6 +247,7 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
         </main>
       )}
 
+      {styling && <Appearance onClose={() => setStyling(false)} />}
       {leaving && (
         <Sheet title="Leave kitchen display?" onClose={() => setLeaving(false)}
           footer={<>
