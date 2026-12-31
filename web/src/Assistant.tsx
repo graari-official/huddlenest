@@ -802,7 +802,7 @@ export function AssistantSettings() {
     <div className="card space-y-4 p-4">
       <div className="flex items-center gap-2 text-sm font-medium" role="status">
         <span className={cx('size-2.5 rounded-full', d.online ? 'bg-good' : 'bg-bad')} aria-hidden="true" />
-        {d.online ? `Ready · ${d.model}` : 'The home AI isn’t answering'}
+        {d.online ? 'Ready' : 'The home AI isn’t answering'}
       </div>
       <Label text="Name" hint="What your family calls the assistant. Leave it empty for no name.">
         <input className="field" value={name} maxLength={24} placeholder="For example Sunny" autoComplete="off" onChange={(e) => setName(e.target.value)} />
@@ -837,7 +837,7 @@ export function AssistantSettings() {
       <div>
         <Toggle label="Remember things parents tell it" on={memP} onChange={setMemP} />
         <Toggle label="Remember things kids tell it" on={memK} onChange={setMemK} />
-        <p className="mt-1 text-sm text-muted">Memories are kept on your home server. You can see and delete them from the Memory button on the Ask screen.</p>
+        <p className="mt-1 text-sm text-muted">Memories are kept on your home server. You can see and delete them from the Memory button on the assistant’s page.</p>
       </div>
       <div className="flex justify-end"><Btn kind="primary" busy={saving} onClick={save}>Save</Btn></div>
     </div>
