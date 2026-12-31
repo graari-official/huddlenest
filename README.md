@@ -38,7 +38,10 @@ Any spare tablet becomes the **kitchen display**: today's plan, the week ahead, 
 If you keep your photos in your own [Immich](https://immich.app) server, they can roll by there too.
 It runs as a restricted screen that belongs to nobody, so a visitor can't open your inbox or settings from it.
 
-<p align="center"><img src="docs/images/kitchen.png" width="720" alt="Kitchen tablet showing a family photo, a science fact, today's and tomorrow's events, a pinned note, the shopping list and a child's chores"></p>
+<p align="center"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/kitchen.png">
+  <img src="docs/images/kitchen-photos.webp" width="720" alt="Kitchen tablet showing family photos changing every few seconds, a science fact, today's and tomorrow's events, a pinned note, the shopping list and a child's chores">
+</picture></p>
 
 ## A first AI for kids, with you there
 
