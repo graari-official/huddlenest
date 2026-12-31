@@ -48,7 +48,7 @@ Install app (Android/Chrome/Edge). That is the supported way to use it day to da
 More → Set up a device → "Use this device as the kitchen display" turns a tablet into a shared, always-on
 family screen (clock, today, chores, quest, pinned notes, groceries). It runs a restricted session that belongs to
 nobody: it can read the board, tick today's chores (can be switched off) and tick/add list items. Everything else
-is refused by the server. "Exit" returns to the sign-in screen.
+is refused by the server. "Exit" returns to the sign-in screen. The day's science fact, history fact and word from the kids' Today page take turns here, a minute each; tap the arrow for the next one.
 
 ## Notifications
 
