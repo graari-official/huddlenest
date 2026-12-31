@@ -672,7 +672,14 @@ test('kitchen display: a restricted session that can read the board and tick cho
   assert.equal((await tablet.call('POST', `/api/chores/${chore}/done`, { memberId: kid2Id, done: true })).json.balance, before + 10);
   assert.equal(get<any>('SELECT actor_id FROM ledger ORDER BY id DESC LIMIT 1')!.actor_id, null);
   assert.equal((await tablet.call('POST', `/api/chores/${chore}/done`, { memberId: kid2Id, done: true, date: addDays(today(), -1) })).status, 403);
-  assert.equal((await tablet.call('POST', `/api/lists/${list}/items`, { text: 'Butter' })).status, 200);
+  const butter = (await tablet.call('POST', `/api/lists/${list}/items`, { text: 'Butter' })).json.id;
+  const isDone = async () => (await tablet.call('GET', '/api/lists')).json.flatMap((l: any) => l.items).find((i: any) => i.id === butter).done;
+  for (const done of [true, false]) {
+    assert.equal((await tablet.call('PATCH', `/api/items/${butter}`, { done })).status, 200);
+    assert.equal(await isDone(), done);
+  }
+  assert.equal((await tablet.call('DELETE', `/api/items/${butter}`)).status, 403);
+  assert.equal((await tablet.call('POST', `/api/lists/${list}/clear-done`)).status, 403);
   setMeta('kiosk.tick', '0');
   assert.equal((await tablet.call('POST', `/api/chores/${chore}/done`, { memberId: kid2Id, done: false })).status, 403);
   assert.equal((await tablet.call('POST', '/api/logout')).status, 200);

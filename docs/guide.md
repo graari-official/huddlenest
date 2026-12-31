@@ -50,6 +50,15 @@ family screen (clock, today, chores, quest, pinned notes, groceries). It runs a 
 nobody: it can read the board, tick today's chores (can be switched off) and tick/add list items. Everything else
 is refused by the server. "Exit" returns to the sign-in screen.
 
+Three buttons at the top switch pages:
+
+- **Home:** today and tomorrow, chores, the quest, pinned notes and your first list, with a box to add to it.
+- **Week:** the next seven days, starting today. The arrows show earlier and later weeks.
+- **Lists:** every list. Add items, tick them off, or tap a ticked one to put it back. Making, renaming and deleting
+  lists stays with parents in the app.
+
+After two minutes without a touch the display goes back to Home.
+
 ## Notifications
 
 Web Push: event reminders (15/30/60 minutes ahead), board messages, reward requests and answers, email events to
