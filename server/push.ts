@@ -109,8 +109,8 @@ export async function sendReminders(at = new Date()): Promise<number> {
     for (const k of kids) {
       const left = all<any>(
         `SELECT c.days FROM chores c JOIN chore_members cm ON cm.chore_id=c.id AND cm.member_id=?
-         WHERE c.archived=0 AND c.freq='daily'
-           AND NOT EXISTS (SELECT 1 FROM completions x WHERE x.chore_id=c.id AND x.member_id=? AND x.period=?)`, k.id, k.id, date,
+         WHERE c.archived=0 AND (c.freq='daily' OR (c.freq='once' AND c.due_on<=?))
+           AND NOT EXISTS (SELECT 1 FROM completions x WHERE x.chore_id=c.id AND x.member_id=? AND x.period=CASE c.freq WHEN 'once' THEN 'once' ELSE ? END)`, k.id, date, k.id, date,
       ).filter((c) => !c.days || c.days.split(',').map(Number).includes(weekday(date))).length;
       if (!left || !markSent(`ch:${date}:${k.id}`)) continue;
       sent += await notify([k.id], 'chores', {

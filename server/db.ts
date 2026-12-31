@@ -303,18 +303,29 @@ ALTER TABLE emails ADD COLUMN reviewed_at TEXT;
 ALTER TABLE emails ADD COLUMN summary_only INTEGER NOT NULL DEFAULT 0;
 `;
 
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_KIDSEARCH, SCHEMA_TRIP_MEMBERS, SCHEMA_ALIASES, SCHEMA_CHATS, SCHEMA_LOG_SEEN, SCHEMA_EMAIL_AUDIENCE];
+// v12: one-time chores (freq 'once'), shown from due_on until done. The allowed values of freq sit in a CHECK, which
+// SQLite can't change in place. Swapping the column (not rebuilding the table) keeps chore_members and completions:
+// dropping `chores` with foreign keys on would delete them too.
+const SCHEMA_ONE_TIME_CHORES = `
+ALTER TABLE chores ADD COLUMN freq_new TEXT NOT NULL DEFAULT 'daily' CHECK (freq_new IN ('daily','weekly','once'));
+UPDATE chores SET freq_new = freq;
+ALTER TABLE chores DROP COLUMN freq;
+ALTER TABLE chores RENAME COLUMN freq_new TO freq;
+ALTER TABLE chores ADD COLUMN due_on TEXT;
+`;
 
-export function migrate() {
-  const { user_version: v } = db.prepare('PRAGMA user_version').get() as { user_version: number };
-  for (let i = v; i < MIGRATIONS.length; i++) {
-    db.exec('BEGIN');
+export const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_KIDSEARCH, SCHEMA_TRIP_MEMBERS, SCHEMA_ALIASES, SCHEMA_CHATS, SCHEMA_LOG_SEEN, SCHEMA_EMAIL_AUDIENCE, SCHEMA_ONE_TIME_CHORES];
+
+export function migrate(to = db, list = MIGRATIONS) {
+  const { user_version: v } = to.prepare('PRAGMA user_version').get() as { user_version: number };
+  for (let i = v; i < list.length; i++) {
+    to.exec('BEGIN');
     try {
-      db.exec(MIGRATIONS[i]);
-      db.exec(`PRAGMA user_version = ${i + 1}`);
-      db.exec('COMMIT');
+      to.exec(list[i]);
+      to.exec(`PRAGMA user_version = ${i + 1}`);
+      to.exec('COMMIT');
     } catch (e) {
-      db.exec('ROLLBACK');
+      to.exec('ROLLBACK');
       throw e;
     }
   }

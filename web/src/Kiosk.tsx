@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Car, LogOut, MapPin, Monitor, Moon, Pin, Sun, SunMoon } from 'lucide-react';
 import { type Occ, type Theme, addDays, api, covers, fmt, getTheme, nowIn, setTheme, useApp } from './lib';
-import { ChoreList, QuestBar, eventColor, useChores, useEvents, useStars } from './shared';
+import { ChoreList, QuestBar, choresFor, eventColor, useChores, useEvents, useStars } from './shared';
 import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, useBusy } from './ui';
 import { timeRange } from './lib';
 import { KioskLearning } from './Learn';
@@ -167,7 +167,7 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
       <SectionTitle>Chores</SectionTitle>
       <div className="space-y-3">
         {kids.map((kid) => {
-          const mine = (chores.data ?? []).filter((c) => c.due && c.memberIds.includes(kid.id));
+          const mine = choresFor(chores.data ?? [], kid.id);
           const left = mine.filter((c) => !c.doneBy.includes(kid.id)).length;
           const s = stars.data?.kids.find((k) => k.memberId === kid.id);
           return (

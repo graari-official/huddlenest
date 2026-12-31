@@ -5,7 +5,10 @@ import { type Member, type Occ, api, colorOf, timeRange, useApp } from './lib';
 import { AvatarStack, Stars, confetti, cx } from './ui';
 import { Emoji } from './Emoji';
 
-export interface Chore { id: number; title: string; emoji: string; points: number; freq: 'daily' | 'weekly'; days: number[] | null; due: boolean; memberIds: number[]; doneBy: number[] }
+export interface Chore { id: number; title: string; emoji: string; points: number; freq: 'daily' | 'weekly' | 'once'; days: number[] | null; dueOn: string | null; due: boolean; memberIds: number[]; doneBy: number[]; doneEarlier: number[] }
+/** What is on a kid's list that day. A one-time chore they did on an earlier day is over for them. */
+export const choresFor = (chores: Chore[], kidId: number) =>
+  chores.filter((c) => c.due && c.memberIds.includes(kidId) && !c.doneEarlier.includes(kidId));
 export interface Quest { id: number; title: string; emoji: string; target: number; progress: number; completedAt: string | null }
 export interface StarsData { kids: { memberId: number; balance: number; streak: number; weekEarned: number }[]; quest: Quest | null; questCelebration: Quest | null }
 export interface Reward { id: number; title: string; emoji: string; cost: number }
@@ -76,7 +79,7 @@ export function useToggleChore(date: string) {
 
 export function ChoreList({ kid, chores, date, canTick }: { kid: Member; chores: Chore[]; date: string; canTick: boolean }) {
   const toggle = useToggleChore(date);
-  const mine = chores.filter((c) => c.memberIds.includes(kid.id) && c.due);
+  const mine = choresFor(chores, kid.id);
   if (!mine.length) return <p className="px-2 py-3 text-muted">No chores today.</p>;
   return (
     <ul className="space-y-1">
@@ -92,7 +95,7 @@ export function ChoreList({ kid, chores, date, canTick }: { kid: Member; chores:
               <Emoji e={c.emoji} size={24} />
               <span className={cx('min-w-0 flex-1 font-medium', done && 'text-muted line-through')}>
                 {c.title}
-                {c.freq === 'weekly' && <span className="ml-2 inline-block rounded-full bg-sunk px-2 py-0.5 align-middle text-xs font-medium whitespace-nowrap text-muted no-underline">this week</span>}
+                {c.freq !== 'daily' && <span className="ml-2 inline-block rounded-full bg-sunk px-2 py-0.5 align-middle text-xs font-medium whitespace-nowrap text-muted no-underline">{c.freq === 'weekly' ? 'this week' : 'one time'}</span>}
               </span>
               {c.points > 0 && <Stars n={c.points} size="sm" />}
             </button>

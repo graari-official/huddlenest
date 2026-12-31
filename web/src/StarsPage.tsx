@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, Settings2 } from 'lucide-react';
-import { EMOJI, type Member, ago, api, useApp } from './lib';
+import { EMOJI, type Member, ago, api, relDay, useApp } from './lib';
 import { type Chore, ChoreList, QuestBar, type Reward, useChores, useRewards, useStars } from './shared';
 import { Avatar, Btn, DayChips, EmojiPick, Empty, ErrorNote, IconBtn, Label, MemberChips, SectionTitle, Seg, Sheet, Stars, confetti, cx, useBusy } from './ui';
 import { Emoji } from './Emoji';
@@ -129,7 +129,7 @@ export function StarsPage() {
 }
 
 function Manage({ chores, rewards, hasQuest, onEdit, onClose }: { chores: Chore[]; rewards: Reward[]; hasQuest: boolean; onEdit: (e: Editing) => void; onClose: () => void }) {
-  const { byId } = useApp();
+  const { byId, today } = useApp();
   return (
     <Sheet title="Manage stars" onClose={onClose}>
       <SectionTitle action={<Btn small kind="primary" onClick={() => onEdit({ kind: 'chore' })}><Plus size={14} /> Chore</Btn>}>Chores</SectionTitle>
@@ -138,7 +138,7 @@ function Manage({ chores, rewards, hasQuest, onEdit, onClose }: { chores: Chore[
           <div key={c.id} className="flex items-center gap-2 py-2">
             <Emoji e={c.emoji} size={20} />
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.title}</span>
-              <span className="text-xs text-muted">{c.freq === 'weekly' ? 'Weekly' : c.days ? 'Some days' : 'Every day'} · {c.memberIds.map((id) => byId(id)?.name).join(', ')}</span></span>
+              <span className="text-xs text-muted">{c.freq === 'once' ? `One time, ${relDay(c.dueOn!, today)}` : c.freq === 'weekly' ? 'Weekly' : c.days ? 'Some days' : 'Every day'} · {c.memberIds.map((id) => byId(id)?.name).join(', ')}</span></span>
             <Stars n={c.points} size="sm" />
             <IconBtn label={`Edit ${c.title}`} onClick={() => onEdit({ kind: 'chore', item: c })}><Pencil size={16} /></IconBtn>
           </div>
@@ -164,13 +164,14 @@ function Manage({ chores, rewards, hasQuest, onEdit, onClose }: { chores: Chore[
 }
 
 function ChoreForm({ item, kids, onClose }: { item?: Chore; kids: Member[]; onClose: () => void }) {
+  const { today } = useApp();
   const [f, setF] = useState({
-    title: item?.title ?? '', emoji: item?.emoji ?? '🛏️', points: item?.points ?? 2, freq: item?.freq ?? ('daily' as 'daily' | 'weekly'),
+    title: item?.title ?? '', emoji: item?.emoji ?? '🛏️', points: item?.points ?? 2, freq: item?.freq ?? ('daily' as Chore['freq']), dueOn: item?.dueOn ?? today,
     days: item?.days ?? [0, 1, 2, 3, 4, 5, 6], memberIds: item?.memberIds ?? kids.map((k) => k.id),
   });
   const { busy, error, run } = useBusy();
   const save = () => run(async () => {
-    const b = { ...f, days: f.freq === 'daily' && f.days.length < 7 ? f.days : null };
+    const b = { ...f, days: f.freq === 'daily' && f.days.length < 7 ? f.days : null, dueOn: f.freq === 'once' ? f.dueOn : null };
     await api(item ? 'PATCH' : 'POST', item ? `/chores/${item.id}` : '/chores', b);
     onClose();
   });
@@ -185,9 +186,14 @@ function ChoreForm({ item, kids, onClose }: { item?: Chore; kids: Member[]; onCl
         <EmojiPick value={f.emoji} onChange={(emoji) => setF({ ...f, emoji })} options={EMOJI.chores} />
         <Label text="Who"><MemberChips members={kids} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></Label>
         <Label text="How often">
-          <Seg value={f.freq} onChange={(freq) => setF({ ...f, freq })} options={[{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Once a week' }]} />
+          <Seg value={f.freq} onChange={(freq) => setF({ ...f, freq })} options={[{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'once', label: 'One time' }]} />
         </Label>
         {f.freq === 'daily' && <DayChips value={f.days} onChange={(days) => setF({ ...f, days })} />}
+        {f.freq === 'once' && (
+          <Label text="Day" hint="It shows up on this day and stays until it’s done.">
+            <input className="field" type="date" value={f.dueOn} onChange={(e) => e.target.value && setF({ ...f, dueOn: e.target.value })} required />
+          </Label>
+        )}
         <Label text="Stars"><Stepper value={f.points} onChange={(points) => setF({ ...f, points })} min={0} max={100} /></Label>
         <ErrorNote error={error} />
       </div>

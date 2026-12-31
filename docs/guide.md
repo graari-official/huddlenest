@@ -100,6 +100,14 @@ check, and a 5 pm chore nudge for kids. Each person turns them on per device und
 Needs the **https** address, and on iPhone the app must be added to the Home Screen first.
 Payloads are end-to-end encrypted; the server only accepts Apple, Google, Mozilla and Microsoft push endpoints.
 
+## Chores
+
+Parents add chores in More → Stars → Manage. A chore is **Daily** (every day or only some days), **Weekly** (any time
+that week) or **One time**. A one-time chore has a day: it shows up on that day and stays until it's done. When it is
+for several kids, each of them does it once and earns the stars. The day after everyone has done it, it leaves the list;
+the stars and the history stay. You can also
+ask the assistant: "one-time chore for Ben on Saturday: wash the car, 5 stars".
+
 ## Local AI
 
 The planner works without this. Add it if you want **Ask**, quick-add ("Dentist Friday 3pm"), voice typing, or events

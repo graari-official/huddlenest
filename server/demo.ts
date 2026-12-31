@@ -61,6 +61,7 @@ tx(() => {
   const read = chore('Read for 20 minutes', '📚', 3, 'daily', [ava, ben]);
   const table = chore('Set the table', '🍽️', 2, 'daily', [ben]);
   chore('Tidy your room', '🧸', 5, 'weekly', [ava, ben]);
+  run('UPDATE chores SET due_on=? WHERE id=?', now, chore('Help wash the car', '🧽', 4, 'once', [ben]).id);
   run('INSERT INTO quests(title,emoji,target,created_at) VALUES(?,?,?,?)', 'Pizza and a movie out', '🍕', 80, at(6, '08:00'));
   for (let d = 6; d >= 0; d--) {
     for (const [who, list] of [[ava, d ? [bed, cat, read] : [bed, cat]], [ben, d ? [bed, read, table] : [bed]]] as const) {

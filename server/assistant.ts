@@ -10,7 +10,7 @@ import { balanceOf, isDue, periodFor } from './api-stars.ts';
 import { modules } from './modules.ts';
 import type { FactsContext } from './sdk.ts';
 import { chatStore } from './chats.ts';
-import type { Member } from './http.ts';
+import { DateStr, type Member } from './http.ts';
 import { assistantName } from './names.ts';
 import { RULES, cleanDrafts, context, model } from './llm.ts';
 import { searchConfigured, searchEnabled, searchProvider } from './search.ts';
@@ -85,13 +85,16 @@ export function familyFacts(s: Speaker): string {
   const assigned = all<any>('SELECT chore_id, member_id FROM chore_members');
   const kids = people.filter((p) => p.role === 'kid' && (parent || p.id === m.id));
   const choreLines = kids.map((k) => {
-    const mine = chores.filter((c) => assigned.some((a) => a.chore_id === c.id && a.member_id === k.id));
+    const doneOn = (c: any) => all<any>('SELECT day FROM completions WHERE chore_id=? AND member_id=? AND period=?', c.id, k.id, periodFor(c, now))[0]?.day;
+    const mine = chores.filter((c) => assigned.some((a) => a.chore_id === c.id && a.member_id === k.id)
+      && !(c.freq === 'once' && doneOn(c) < now)); // one-time and done on an earlier day: over
     if (!mine.length) return `- ${k.name}: no chores`;
     const list = mine.map((c) => {
       const due = isDue(c, now);
-      const done = !!all<any>('SELECT 1 FROM completions WHERE chore_id=? AND member_id=? AND period=?', c.id, k.id, periodFor(c, now)).length;
+      const done = !!doneOn(c);
       const state = c.freq === 'weekly' ? (done ? 'done this week' : 'not done yet this week') : !due ? 'not due today' : done ? 'done today' : 'not done yet today';
-      return `${c.title} (${c.freq}, ${c.points} stars, ${state})`;
+      const freq = c.freq === 'once' ? `one time, from ${c.due_on}` : c.freq;
+      return `${c.title} (${freq}, ${c.points} stars, ${state})`;
     });
     return `- ${k.name}: ${list.join('; ')}`;
   });
@@ -123,7 +126,8 @@ const capabilities = (s: Speaker) => {
 export type Action =
   | { type: 'event'; event: Record<string, unknown> }
   | { type: 'list'; listId: number; listTitle: string; items: string[] }
-  | { type: 'chore'; chore: { title: string; emoji: string; points: number; freq: 'daily' | 'weekly'; days: number[] | null; memberIds: number[] } };
+  | { type: 'chore'; chore: { title: string; emoji: string; points: number; freq: ChoreFreq; days: number[] | null; dueOn: string | null; memberIds: number[] } };
+type ChoreFreq = 'daily' | 'weekly' | 'once';
 
 const str = { type: 'string' };
 const DAY_ENUM = { type: 'string', enum: DAYS };
@@ -233,42 +237,58 @@ Pick the list that fits best (shopping and food go on the groceries list). Split
   note: (d) => (d[0]?.type === 'list' ? `[Drafted for ${d[0].listTitle}: ${d[0].items.join(', ')}]` : ''),
 };
 
+/** When a drafted chore happens. The words win where they are plain: the small model sometimes mixes up repeats and one-offs. */
+export function choreWhen(message: string, r: { frequency?: unknown; days?: unknown; date?: unknown }, now = today()): { freq: ChoreFreq; days: number[] | null; dueOn: string | null } {
+  const cue = repeatCue(message);
+  // "one-time", "just once", but not "one time a week".
+  const saidOnce = !cue && /\b(one[- ]?(time|off)|just (this )?once)\b(?!\s+(a|an|per|each|every)\b)/i.test(message);
+  let freq: ChoreFreq = saidOnce || r.frequency === 'once' ? 'once' : r.frequency === 'weekly' ? 'weekly' : 'daily';
+  let days = Array.isArray(r.days) ? [...new Set<number>(r.days.map((x) => DAYS.indexOf(x)).filter((i) => i >= 0))].sort() : [];
+  // "every Tuesday" is a chore on Tuesdays (daily, some days); a weekly chore has no day and would lose it.
+  if (cue && (freq === 'once' || (cue.byday.length && (freq === 'weekly' || !days.length)))) {
+    freq = cue.byday.length || cue.freq === 'daily' ? 'daily' : 'weekly';
+    days = cue.byday;
+  }
+  const date = typeof r.date === 'string' && DateStr.safeParse(r.date).success && r.date >= now && r.date <= addDays(now, 550) ? r.date : now;
+  return { freq, days: freq === 'daily' && days.length && days.length < 7 ? days : null, dueOn: freq === 'once' ? date : null };
+}
+
 const choreTool: Tool<Action> = {
   name: 'chore',
   audiences: ['adult'],
-  when: 'they want a NEW chore or regular job created for a child ("set up a chore...", "make feeding the cat a daily job"). Asking about existing chores ("what chores are left?", "did Ava do her chores?") is "chat".',
+  when: 'they want a NEW chore or job created for a child, regular or one-time ("set up a chore...", "make feeding the cat a daily job", "one-time chore for Saturday: wash the car"). Asking about existing chores ("what chores are left?", "did Ava do her chores?") is "chat".',
   async draft({ message, turns, llm: model, transcript }) {
     const kids = all<{ id: number; name: string }>(`SELECT id, name FROM members WHERE role='kid' AND archived=0`);
     if (!kids.length) return [];
     const schema = {
-      type: 'object', additionalProperties: false, required: ['title', 'emoji', 'stars', 'frequency', 'days', 'kids'],
+      type: 'object', additionalProperties: false, required: ['title', 'emoji', 'stars', 'frequency', 'days', 'date', 'kids'],
       properties: {
-        title: str, emoji: str, stars: { type: 'integer' }, frequency: { type: 'string', enum: ['daily', 'weekly'] },
-        days: { type: 'array', items: DAY_ENUM }, kids: { type: 'array', items: { type: 'string', enum: kids.map((k) => k.name) } },
+        title: str, emoji: str, stars: { type: 'integer' }, frequency: { type: 'string', enum: ['daily', 'weekly', 'once'] },
+        days: { type: 'array', items: DAY_ENUM }, date: str, kids: { type: 'array', items: { type: 'string', enum: kids.map((k) => k.name) } },
       },
     };
     const system = `You set up one chore for the children in a family: ${kids.map((k) => k.name).join(', ')}.
+${context()}
 title: short, like "Feed the cat". emoji: one emoji that fits. stars: the reward they said, or 2 if they did not say.
-frequency: "weekly" if it is done once a week, otherwise "daily". days: for a daily chore only on some days, list them; [] means every day.
+frequency: "once" if it is a single job: they say one time or just once, or name one day or date without "every" ("today", "tomorrow", "on Saturday"). "weekly" if it is done once a week. Otherwise "daily".
+days: for a daily chore only on some days, list them; [] means every day.
+date: only for "once": the day to do it, as YYYY-MM-DD. If they name no day, or only a deadline ("by Friday"), use today. For "daily" and "weekly" use "".
 kids: who does it; if they did not say, list every child.`;
     const r = (await model.json(system, ask(transcript, turns, message), schema)) as any;
     const title = typeof r?.title === 'string' ? r.title.replace(/\p{Extended_Pictographic}|️/gu, '').trim().slice(0, 80) : '';
     if (!title) return [];
     const memberIds = kids.filter((k) => Array.isArray(r.kids) && r.kids.includes(k.name)).map((k) => k.id);
-    const freq = r.frequency === 'weekly' ? 'weekly' : 'daily';
-    const days = freq === 'daily' && Array.isArray(r.days)
-      ? [...new Set<number>(r.days.map((x: string) => DAYS.indexOf(x)).filter((i: number) => i >= 0))].sort() : [];
     return [{
       type: 'chore',
       chore: {
         title, emoji: typeof r.emoji === 'string' && r.emoji.trim() ? r.emoji.trim().slice(0, 8) : '✨',
-        points: Math.min(100, Math.max(0, Number.isInteger(r.stars) ? r.stars : 2)), freq,
-        days: days.length && days.length < 7 ? days : null, memberIds: memberIds.length ? memberIds : kids.map((k) => k.id),
+        points: Math.min(100, Math.max(0, Number.isInteger(r.stars) ? r.stars : 2)),
+        ...choreWhen(message, r), memberIds: memberIds.length ? memberIds : kids.map((k) => k.id),
       },
     }];
   },
   reply: () => 'Here’s the chore. Tap Create chore to set it up, or tell me what to change.',
-  note: (d) => (d[0]?.type === 'chore' ? `[Drafted chore: ${d[0].chore.title}]` : ''),
+  note: (d) => (d[0]?.type === 'chore' ? `[Drafted chore: ${d[0].chore.title}${d[0].chore.dueOn ? `, one time on ${d[0].chore.dueOn}` : ''}]` : ''),
 };
 
 // ---- The assistant ----
