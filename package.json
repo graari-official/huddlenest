@@ -19,11 +19,11 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
-    "hono": "^5.0.3",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6",
     "html-to-text": "^10.0.1",
     "htmlparser2": "^10.1.0",
-    "imapflow": "^2.15.0",
+    "imapflow": "^2.15.2",
     "mailparser": "^3.15.17",
     "unpdf": "^1.0.0",
     "web-push": "^4.0.0",
@@ -33,7 +33,7 @@
     "@types/html-to-text": "^9.0.4",
     "@types/node": "^24.0.0",
     "@types/web-push": "^3.6.4",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "htmlparser2": {
