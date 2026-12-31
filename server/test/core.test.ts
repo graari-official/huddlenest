@@ -470,6 +470,7 @@ test('mail password is stored encrypted; backups produce a readable file', async
 test("nightly backups: the last 21 are kept; a family's own copies in the folder are neither counted nor deleted", async () => {
   const { backupNow } = await import('../jobs.ts');
   const dir = process.env.BACKUP_DIR!;
+  fs.mkdirSync(dir, { recursive: true });
   const put = (f: string) => fs.writeFileSync(`${dir}/${f}`, 'x');
   const own = [...Array.from({ length: 25 }, (_, i) => `hub-pre-change-${i}.db`), 'hub-2020-01-01-before-move.db'];
   const nightly = Array.from({ length: 25 }, (_, i) => `hub-2020-02-${String(i + 1).padStart(2, '0')}-0300.db`);
