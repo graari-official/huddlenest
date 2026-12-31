@@ -10,16 +10,22 @@ import { hub, kidSites, kidsWeb, memories, memberIdOf, memoryOn, speakerOf, usab
 import { searchConfigured, searchEnabled } from './search.ts';
 import { type Env, body, emit, fail } from './http.ts';
 import { aiConfig, aiStatus } from './llm.ts';
+import { assistantName, memberNamed, people } from './names.ts';
 import { notify, parentIds } from './push.ts';
 import { type Extra, beginTurn, chatMessages, endTurn, listChats, openChat, ownChat, saveTurn } from './chats.ts';
 
 export const assistantApi = new Hono<Env>();
 assistantApi.use('*', requireAuth);
 
+// The name goes into the AI's instructions, so it is a short plain name and nothing else. '' = no name.
+const AssistantName = z.string().trim().transform((s) => s.replace(/ +/g, ' ')).pipe(
+  z.string().max(24, 'Keep the name to 24 characters').regex(/^$|^\p{L}[\p{L}\p{M}\p{N} .'’-]*$/u, 'Use a plain name: letters, numbers, spaces, dots, hyphens and apostrophes'));
+
 assistantApi.get('/assistant', async (c) => {
   const me = c.get('member');
   const status = await aiStatus();
   return c.json({
+    name: assistantName(),
     enabled: usable(me),
     online: status.ok && !!aiConfig().model,
     model: aiConfig().model,
@@ -38,7 +44,12 @@ assistantApi.put('/assistant/settings', requireParent, async (c) => {
     kidsEnabled: z.boolean(), kidNote: z.string().trim().max(500), webSearch: z.boolean().optional(),
     memoryParents: z.boolean().optional(), memoryKids: z.boolean().optional(),
     kidsWeb: z.boolean().optional(), kidSites: z.array(z.string().max(200)).max(20).optional(),
+    name: AssistantName.optional(),
   }));
+  if (b.name) {
+    const clash = memberNamed(b.name);
+    if (clash !== null) fail(409, `${b.name} is already a name for ${people().find((p) => p.id === clash)!.name}`);
+  }
   let sites: string[] | undefined;
   if (b.kidSites !== undefined) {
     try {
@@ -54,6 +65,10 @@ assistantApi.put('/assistant/settings', requireParent, async (c) => {
   if (b.memoryKids !== undefined) setMeta('assistant.memory_kids', b.memoryKids ? '1' : '0');
   setMeta('assistant.kids', b.kidsEnabled ? '1' : '0');
   setMeta('assistant.kid_note', b.kidNote);
+  if (b.name !== undefined && b.name !== assistantName()) {
+    setMeta('assistant.name', b.name);
+    emit('settings'); // open Ask pages show the new name
+  }
   return c.json({ ok: true });
 });
 

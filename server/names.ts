@@ -1,7 +1,7 @@
 // Who's who. Each person has the name the app shows ("Dad") and, optionally, other names they go by
 // ("Sam", "Sam Rivera") as they appear on tickets, bookings and emails. Those are only used to
 // recognise people in text; the app never shows them in place of the app name.
-import { all } from './db.ts';
+import { all, getMeta } from './db.ts';
 
 export const MAX_ALIASES = 5;
 
@@ -35,6 +35,11 @@ export function memberNamed(name: string, list = people()): number | null {
   const n = name.trim().toLowerCase();
   return list.find((p) => [p.name, ...p.aliases].some((x) => x.toLowerCase() === n))?.id ?? null;
 }
+
+/** What the family calls the assistant ("Sunny"), or '' when they have not named it. Set in More → AI management. */
+export const assistantName = () => getMeta('assistant.name') ?? '';
+/** True when this is the assistant's name: people can't share it, or "Sunny" could mean either. */
+export const isAssistantName = (name: string) => !!assistantName() && name.trim().toLowerCase() === assistantName().toLowerCase();
 
 /** For the AI: "Dad (also called Sam), Mom (also called Jen), Ava, Ben". */
 export const namesForAI = (list = people()) =>

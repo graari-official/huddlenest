@@ -11,6 +11,7 @@ import { modules } from './modules.ts';
 import type { FactsContext } from './sdk.ts';
 import { chatStore } from './chats.ts';
 import type { Member } from './http.ts';
+import { assistantName } from './names.ts';
 import { RULES, cleanDrafts, context, model } from './llm.ts';
 import { searchConfigured, searchEnabled, searchProvider } from './search.ts';
 import { addDays, today, weekday } from './time.ts';
@@ -273,6 +274,7 @@ kids: who does it; if they did not say, list every child.`;
 // ---- The assistant ----
 export const hub = createAssistant({
   place: () => `${getMeta('family.name') ?? 'the family'}'s private family planner app`,
+  name: assistantName,
   llm,
   tools: [eventTool, listTool, choreTool],
   conversation: chatStore, // saved chats (server/chats.ts)

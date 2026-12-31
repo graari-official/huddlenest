@@ -6,7 +6,9 @@ Every release says whether it changes the database. After such an update, the on
 
 ## Unreleased
 
-Nothing yet.
+**Database changes:** none.
+
+- **Name your assistant:** a parent can give the AI helper a name in More → AI management. It shows on the Ask page, the assistant answers to it, and "Hey Sunny, add milk to groceries" works.
 
 ## 1.0.0
 

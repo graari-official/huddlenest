@@ -51,8 +51,15 @@ interface SavedMemory { id: number; text: string; shared: boolean }
 interface Remembered { saved: SavedMemory[]; forgotten: number[] }
 interface MemoryRow { id: number; text: string; shared: boolean; memberId: number | null; createdAt: string; usedAt: string | null }
 interface AssistantInfo {
+  /** What the family calls it; '' when they have not named it. */
+  name: string;
   enabled: boolean; online: boolean; model: string; kidsEnabled?: boolean; kidNote?: string; webSearch?: boolean; webAvailable?: boolean;
   memory?: boolean; web?: boolean; memoryParents?: boolean; memoryKids?: boolean; kidsWeb?: boolean; kidSites?: string[];
+}
+/** What to call the assistant in a sentence: its name, or `fallback` ("The assistant"). */
+function useAssistantName(fallback: string) {
+  const q = useQuery({ queryKey: ['assistant'], queryFn: () => api<AssistantInfo>('GET', '/assistant') });
+  return q.data?.name || fallback;
 }
 const webKey = (parent: boolean) => (parent ? 'fh-ask-web' : 'fh-ask-web-kid');
 function readWebPref(parent: boolean): boolean {
@@ -332,13 +339,14 @@ function MemorySheet({ enabled, onClose }: { enabled: boolean; onClose: () => vo
       </ul>
     );
 
+  const who = useAssistantName('The assistant');
   const groupName = group === 'family' ? 'the family' : (byId(group)?.name ?? 'them');
   return (
     <Sheet title="Memory" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm text-muted">
           {isParent
-            ? 'The assistant remembers lasting things people tell it, like favourites, routines and allergies, and uses them in later answers. It never saves anything from web results. Kids’ memories are visible here.'
+            ? `${who} remembers lasting things people tell it, like favourites, routines and allergies, and uses them in later answers. It never saves anything from web results. Kids’ memories are visible here.`
             : 'I remember lasting things you tell me, like your favourite things. Your parents can see these.'}
         </p>
         {!enabled && (
@@ -576,6 +584,7 @@ export function Assistant() {
   }, [text]);
 
   const info = q.data;
+  const name = info?.name ?? '';
   const canType = !!info && info.enabled && info.online;
   const showWeb = !!info?.web;
   const webActive = showWeb && webOn;
@@ -637,8 +646,8 @@ export function Assistant() {
     <div className="rise mx-auto flex max-w-2xl flex-col">
       <header className="flex items-start gap-2">
         <div className="mr-auto min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight">Ask</h1>
-          <p className="mt-1 text-sm text-muted">{isParent ? (info?.webSearch && info.webAvailable ? 'Runs on your home server. Questions that need current information may search the web.' : 'Runs on your home server. Nothing leaves the house.') : 'I’m a helper that lives on your family’s computer. Your parents can see what you ask.'}</p>
+          <h1 className="text-3xl font-bold tracking-tight break-words">{name ? `Ask ${name}` : 'Ask'}</h1>
+          <p className="mt-1 text-sm text-muted">{isParent ? (info?.webSearch && info.webAvailable ? 'Runs on your home server. Questions that need current information may search the web.' : 'Runs on your home server. Nothing leaves the house.') : `${name ? `I’m ${name}, a helper` : 'I’m a helper'} that lives on your family’s computer. Your parents can see what you ask.`}</p>
         </div>
         {info?.enabled && <Btn small kind="ghost" className="!min-h-11" onClick={() => setMemOpen(true)}><Bookmark size={14} /><span className="max-sm:sr-only">Memory</span></Btn>}
         {info?.enabled && <Btn small kind="ghost" className="!min-h-11" onClick={() => setChatsOpen(true)}><History size={14} /><span className="max-sm:sr-only">Chats</span></Btn>}
@@ -656,7 +665,7 @@ export function Assistant() {
         </div>
       )}
       {info && !info.enabled && (
-        <Empty emoji="🌙" title="The helper is switched off">A parent has turned the helper off for now. You can ask them to turn it back on.</Empty>
+        <Empty emoji="🌙" title={`${name || 'The helper'} is switched off`}>A parent has turned {name || 'the helper'} off for now. You can ask them to turn it back on.</Empty>
       )}
       {info && info.enabled && !info.online && (
         <div className="card mt-4 flex items-center gap-3 p-4" role="status">
@@ -718,8 +727,8 @@ export function Assistant() {
           className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4 md:left-60">
           <div className="card mx-auto flex max-w-2xl items-end gap-1 !rounded-2xl py-1.5 pr-1.5 pl-4 !shadow-xl focus-within:border-accent">
             <textarea ref={area} className="max-h-[132px] min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 outline-none placeholder:text-muted disabled:opacity-60" rows={1}
-              value={text} maxLength={1000} disabled={!canType} aria-label="Message the assistant"
-              placeholder={webActive ? (isParent ? 'Search the web for…' : 'Look it up…') : isParent ? 'Ask, or tell me what to add…' : 'Ask me anything…'}
+              value={text} maxLength={1000} disabled={!canType} aria-label={`Message ${name || 'the assistant'}`}
+              placeholder={webActive ? (isParent ? 'Search the web for…' : 'Look it up…') : isParent ? 'Ask, or tell me what to add…' : name ? `Ask ${name} anything…` : 'Ask me anything…'}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !('ontouchstart' in window)) { e.preventDefault(); if (!streaming) send(text); } }} />
             {showWeb && (
@@ -767,6 +776,7 @@ export function AssistantSettings() {
   const info = useQuery({ queryKey: ['assistant'], queryFn: () => api<AssistantInfo>('GET', '/assistant'), enabled: isParent });
   const [kids, setKids] = useState<boolean | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [name, setName] = useState('');
   const [web, setWeb] = useState(false);
   const [kidsWeb, setKidsWeb] = useState(false);
   const [kidSites, setKidSites] = useState('');
@@ -775,14 +785,14 @@ export function AssistantSettings() {
   const [saving, setSaving] = useState(false);
   const d = info.data;
   useEffect(() => {
-    if (d && kids === null) { setKids(d.kidsEnabled ?? true); setNote(d.kidNote ?? ''); setWeb(d.webSearch ?? false); setKidsWeb(d.kidsWeb ?? false); setKidSites((d.kidSites ?? []).join('\n')); setMemP(d.memoryParents ?? true); setMemK(d.memoryKids ?? true); }
+    if (d && kids === null) { setKids(d.kidsEnabled ?? true); setNote(d.kidNote ?? ''); setName(d.name); setWeb(d.webSearch ?? false); setKidsWeb(d.kidsWeb ?? false); setKidSites((d.kidSites ?? []).join('\n')); setMemP(d.memoryParents ?? true); setMemK(d.memoryKids ?? true); }
   }, [d, kids]);
   if (!isParent || !d || kids === null || note === null) return null;
 
   const save = async () => {
     setSaving(true);
     try {
-      await api('PUT', '/assistant/settings', { kidsEnabled: kids, kidNote: note, webSearch: web, kidsWeb, kidSites: kidSites.split('\n').map((x) => x.trim()).filter(Boolean), memoryParents: memP, memoryKids: memK });
+      await api('PUT', '/assistant/settings', { name, kidsEnabled: kids, kidNote: note, webSearch: web, kidsWeb, kidSites: kidSites.split('\n').map((x) => x.trim()).filter(Boolean), memoryParents: memP, memoryKids: memK });
       qc.invalidateQueries({ queryKey: ['assistant'] });
       toast('Saved');
     } catch (e) { toast((e as Error).message, 'error'); } finally { setSaving(false); }
@@ -794,6 +804,9 @@ export function AssistantSettings() {
         <span className={cx('size-2.5 rounded-full', d.online ? 'bg-good' : 'bg-bad')} aria-hidden="true" />
         {d.online ? `Ready · ${d.model}` : 'The home AI isn’t answering'}
       </div>
+      <Label text="Name" hint="What your family calls the assistant. Leave it empty for no name.">
+        <input className="field" value={name} maxLength={24} placeholder="For example Sunny" autoComplete="off" onChange={(e) => setName(e.target.value)} />
+      </Label>
       <Toggle label="Kids can use the assistant" on={kids} onChange={setKids} />
       <Label text="About our family (helps it answer well)" hint="For example the kids’ ages, or things you’d like it to keep in mind.">
         <textarea className="field min-h-24 resize-y" value={note} maxLength={500} rows={3} onChange={(e) => setNote(e.target.value)} />

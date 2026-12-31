@@ -4,6 +4,7 @@ export { openAICompatible, isOffline, type LLMConfig } from './llm.ts';
 export { searxng, writeSearchQuery } from './search.ts';
 export { memoryConversation, sqliteMemory, type SqliteMemory } from './stores.ts';
 export { learn, pickMemories, mightHoldFacts } from './memory.ts';
+export { withoutName } from './name.ts';
 export { BLOCKED_REPLY } from './prompts.ts';
 export { DEFAULT_KID_SITES, kidQuery, normaliseSites, onAllowList, restrictToKidSites } from './kidsearch.ts';
 export { cleanVisual, mightWantVisual, planVisual, VISUAL_KINDS } from './visuals.ts';

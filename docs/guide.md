@@ -169,6 +169,10 @@ words; a person confirms every draft, and the normal permission checks apply (a 
 Inbox). It knows the calendar for the next 60 days, chores, stars and lists (kids only see their own
 chores and stars), and keeps long-term memories per person and for the family.
 
+A parent can give it a name in More → AI management, for example Sunny. The Ask page then says "Ask Sunny", it uses
+the name when someone asks who it is, and people can start with "Hey Sunny, …". The name can't be one a family member
+already uses. Leave it empty to go back to no name.
+
 For kids there are two layers: each message is first sorted (ok / sensitive / unsafe; unsafe gets a fixed
 reply and never reaches the chat model), then answered under a kid-safe prompt that explains rather than just
 answers. If the sorting step itself fails, the message is treated as sensitive, not waved through. Every question a kid
