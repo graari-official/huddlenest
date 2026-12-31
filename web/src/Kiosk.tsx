@@ -7,10 +7,9 @@ import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, u
 import { timeRange } from './lib';
 import { KioskLearning } from './Learn';
 import { Emoji } from './Emoji';
+import { AddItem, ItemButton, KioskLists, KioskNav, KioskWeek, useKioskView, useLists, useTickItem } from './KioskViews';
 
 interface Msg { id: number; authorId: number | null; body: string; pinned: boolean }
-interface ListItem { id: number; text: string; done: boolean }
-interface FamilyList { id: number; title: string; emoji: string; items: ListItem[] }
 
 function useWakeLock() {
   useEffect(() => {
@@ -67,37 +66,22 @@ function KioskEvent({ o, phase }: { o: Occ; phase: Phase }) {
   );
 }
 
-function Groceries() {
-  const qc = useQueryClient();
-  const { toast } = useApp();
-  const lists = useQuery({ queryKey: ['lists'], queryFn: () => api<FamilyList[]>('GET', '/lists') });
-  const list = lists.data?.[0];
+/** The family's first list (groceries, usually), short enough for the home page. */
+function Groceries({ onAll }: { onAll: () => void }) {
+  const tick = useTickItem();
+  const list = useLists().data?.[0];
   if (!list) return null;
   const open = list.items.filter((i) => !i.done);
   const shown = open.slice(0, 8);
-  const tick = async (id: number) => {
-    qc.setQueryData<FamilyList[]>(['lists'], (old) => old?.map((l) => ({ ...l, items: l.items.map((i) => (i.id === id ? { ...i, done: true } : i)) })));
-    try { await api('PATCH', '/items/' + id, { done: true }); } catch (e) { toast((e as Error).message, 'error'); }
-    finally { void qc.invalidateQueries({ queryKey: ['lists'] }); }
-  };
   return (
     <section>
-      <SectionTitle><Emoji e={list.emoji} size={16} /> {list.title}</SectionTitle>
+      <SectionTitle action={<Btn small kind="ghost" className="!min-h-11" onClick={onAll}>All lists</Btn>}><Emoji e={list.emoji} size={16} /> {list.title}</SectionTitle>
       <div className="card p-2">
+        <AddItem list={list} />
         {shown.length ? (
-          <ul>
-            {shown.map((i) => (
-              <li key={i.id}>
-                <button onClick={() => void tick(i.id)} aria-label={`Tick off ${i.text}`}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left text-lg transition hover:bg-sunk active:scale-[0.99]">
-                  <span className="size-7 shrink-0 rounded-full border border-line" />
-                  <span className="min-w-0 flex-1">{i.text}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ul className="mt-1">{shown.map((i) => <li key={i.id}><ItemButton item={i} onTick={tick} /></li>)}</ul>
         ) : <p className="px-3 py-5 text-center text-lg text-muted">Nothing needed.</p>}
-        {open.length > shown.length && <p className="px-3 py-2 text-muted">+{open.length - shown.length} more</p>}
+        {open.length > shown.length && <button onClick={onAll} className="min-h-12 w-full rounded-xl px-3 text-left text-muted hover:bg-sunk">+{open.length - shown.length} more</button>}
       </div>
     </section>
   );
@@ -108,6 +92,7 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
   useWakeLock();
   const now = useClock(tz);
   const [leaving, setLeaving] = useState(false);
+  const [view, show] = useKioskView();
   const tomorrow = addDays(today, 1);
   const events = useEvents(today, addDays(today, 2));
   const chores = useChores(today);
@@ -133,8 +118,8 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
 
   return (
     <div className="min-h-dvh bg-bg text-ink" style={{ padding: 'max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left))' }}>
-      <header className="flex items-end justify-between gap-4">
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-6 gap-y-1">
           <div className="tnum text-7xl leading-none font-bold tracking-tight" aria-label={`${h12}:${mm} ${+hh < 12 ? 'AM' : 'PM'}`}>
             {h12}:{mm}<span className="ml-2 text-3xl font-semibold text-muted">{+hh < 12 ? 'AM' : 'PM'}</span>
           </div>
@@ -143,13 +128,16 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
             <p className="text-lg text-muted">{familyName}</p>
           </div>
         </div>
+        <KioskNav view={view} onChange={show} />
         <button onClick={() => setLeaving(true)} aria-label="Exit kitchen display"
           className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted opacity-60 transition hover:bg-sunk hover:opacity-100 focus-visible:opacity-100">
           <LogOut size={16} /> Exit
         </button>
       </header>
 
-      <main className="mt-4 grid gap-x-6 lg:grid-cols-3">
+      {view === 'week' && <KioskWeek />}
+      {view === 'lists' && <KioskLists />}
+      <main hidden={view !== 'home'} className="mt-4 grid gap-x-6 lg:grid-cols-3">
         <section aria-label="Calendar">
           <SectionTitle>Today</SectionTitle>
           <div className="card p-2">
@@ -207,7 +195,7 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
               </div>
             </section>
           )}
-          <Groceries />
+          <Groceries onAll={() => show('lists')} />
         </div>
       </main>
 

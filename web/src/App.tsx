@@ -109,7 +109,12 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
   const view = (isParent ? PARENT_PAGES : KID_PAGES).includes(tab) || (chooser && tab === GAMES) ? tab : 'today';
   const lastPlan = usePlanMemory(view);
   useEffect(() => { if (me.role !== 'kiosk') void syncPush(); }, [me.id, me.role]);
-  if (me.role === 'kiosk') return <App.Provider value={ctx}><Kiosk canTick={boot.kioskTick !== false} /></App.Provider>;
+  const toastBar = toast && (
+    <div key={toast.id} role="status" className="pointer-events-none fixed inset-x-0 top-4 z-[70] flex justify-center px-4">
+      <div className={cx('rise rounded-full px-4 py-2.5 text-sm font-medium shadow-float', toast.kind === 'error' ? 'bg-bad text-white' : 'bg-ink text-bg')}>{toast.msg}</div>
+    </div>
+  );
+  if (me.role === 'kiosk') return <App.Provider value={ctx}><Kiosk canTick={boot.kioskTick !== false} />{toastBar}</App.Provider>;
   const inboxN = inbox.data?.n ?? 0;
   // Kids have no Plan pages or More; parents reach Stars, Lists and Settings through More (with a way back on phones).
   const ModulePage = planPages.find((p) => p.id === view)?.component;
@@ -159,11 +164,7 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
       {/* Phone: bottom tabs */}
       <BottomBar items={bottomItems(isParent, boardUnread, lastPlan, boot.assistantName)} tab={view} />
 
-      {toast && (
-        <div key={toast.id} role="status" className="pointer-events-none fixed inset-x-0 top-4 z-[70] flex justify-center px-4">
-          <div className={cx('rise rounded-full px-4 py-2.5 text-sm font-medium shadow-float', toast.kind === 'error' ? 'bg-bad text-white' : 'bg-ink text-bg')}>{toast.msg}</div>
-        </div>
-      )}
+      {toastBar}
       {meOpen && <MeSheet onClose={() => setMeOpen(false)} />}
     </App.Provider>
   );
