@@ -25,7 +25,7 @@
     "htmlparser2": "^10.1.0",
     "imapflow": "^2.15.0",
     "mailparser": "^3.15.17",
-    "unpdf": "^1.0.0",
+    "unpdf": "^3.1.0",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
