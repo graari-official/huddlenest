@@ -35,9 +35,10 @@ anyone, no ads, no tracking, and no company that holds your family's data.
 </table>
 
 Any spare tablet becomes the **kitchen display**: today's plan, the week ahead, chores to tick, lists to add to and the family quest.
+If you keep your photos in your own [Immich](https://immich.app) server, they can roll by there too.
 It runs as a restricted screen that belongs to nobody, so a visitor can't open your inbox or settings from it.
 
-<p align="center"><img src="docs/images/kitchen.png" width="720" alt="Kitchen tablet showing today's events, each child's chores, the family quest and the shopping list"></p>
+<p align="center"><img src="docs/images/kitchen.png" width="720" alt="Kitchen tablet showing a family photo, a science fact, today's and tomorrow's events, a pinned note, the shopping list and a child's chores"></p>
 
 ## A first AI for kids, with you there
 
@@ -129,7 +130,7 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone --branch v1.0.0 https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.1.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 npm install && npm --prefix web install && npm run build:web
 npm run demo
@@ -181,7 +182,7 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone --branch v1.0.0 https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.1.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set APP_SECRET, or it will not start (the file explains each setting)
