@@ -795,6 +795,22 @@ test('mail: a damaged date header never stops the import', async () => {
     assert.ok(Math.abs(Date.parse(receivedAt(bad)) - Date.now()) < 5000);
   }
 });
+test('mail: an oddly built or very long email is still read, quickly', async () => {
+  const { parseMail, bodyOf } = await import('../mail.ts');
+  const { emailText } = await import('../school.ts');
+  const read = async (html: string) => bodyOf(await parseMail(Buffer.from(
+    `From: a@example.com\r\nSubject: x\r\nMessage-ID: <1@example.com>\r\nContent-Type: text/html\r\n\r\n${html}`)));
+  const start = Date.now();
+  for (const tag of ['<div>', '<table><tr><td>', '<ul><li>', '<blockquote>', '<a href="http://x.example.com">']) {
+    assert.match(await read(`${tag.repeat(100)}Picture day`), /Picture day/, tag);
+    assert.match(await read(`${tag.repeat(50_000)}Picture day`), /Picture day/, tag);
+  }
+  assert.match(await read(`<p>Picture day</p>${'<p>x</p>'.repeat(400_000)}`), /^Picture day/);
+  for (const run of [' ', '[http:', '<http:', '<p ', '\n']) emailText(`x${run.repeat(200_000)}x`, undefined);
+  assert.ok(Date.now() - start < 20_000, `took ${Date.now() - start} ms`); // slow handling would hold up the whole app
+  assert.equal(emailText('a  \t\nb   c [http://t.example.com/x] <http://t.example.com/y>', undefined), 'a\nb c');
+});
+
 test('school email: readable text, school details only for parents, hints and audience pick the right child', async () => {
   const { emailText, hintsFor, kids, strongKids } = await import('../school.ts');
   const { readEmailResult } = await import('../llm.ts');

@@ -3,6 +3,7 @@
 // "addressed to class 4C", "mentions Ben's swim team". The AI gets these as hints, and the code uses them
 // again afterwards, so a "Hello 4C parents" email lands on the right child even when the model is unsure.
 import { convert } from 'html-to-text';
+import { Parser } from 'htmlparser2';
 import { all } from './db.ts';
 import { people } from './names.ts';
 
@@ -94,15 +95,32 @@ export function hintsForAI(hints: Hint[], list = kids()): string {
 /** Kids the email is clearly about from the sender or class alone (a name or club mention is weaker). */
 export const strongKids = (hints: Hint[]) => [...new Set(hints.filter((h) => h.why === 'teacher' || h.why === 'class').map((h) => h.kidId))];
 
+// Limits for email text, far above any real newsletter. The app is one process, so slow work on one email holds up everyone.
+export const MAX_EMAIL_CHARS = 2_000_000;
+const MAX_HTML_DEPTH = 250;
+
+/** Whether HTML nests deeper than the converter can handle. Stops reading as soon as it does. */
+function tooDeep(html: string): boolean {
+  let depth = 0;
+  let deep = false;
+  const parser = new Parser({
+    onopentag() { if (++depth > MAX_HTML_DEPTH && !deep) { deep = true; parser.reset(); parser.pause(); } },
+    onclosetag() { depth--; },
+  });
+  parser.end(html);
+  return deep;
+}
+
 /**
  * Readable text from an email. Many school systems send HTML even in the "plain text" part, and newsletters are
  * full of tracking links; both waste the AI's attention and make the stored copy unreadable.
  */
 export function emailText(text: string | undefined, html: string | false | undefined): string {
-  let t = text || '';
+  let t = (text || '').slice(0, MAX_EMAIL_CHARS);
   const looksHtml = /<(html|body|p|div|br|table|span)\b[^<>]*>/i.test(t);
   if ((!t.trim() || looksHtml) && (looksHtml || html)) {
-    t = convert(looksHtml ? t : String(html), {
+    const source = looksHtml ? t : String(html).slice(0, MAX_EMAIL_CHARS);
+    t = tooDeep(source) ? source.replace(/<[^<>]*>/g, ' ') : convert(source, {
       wordwrap: false,
       selectors: [
         { selector: 'a', options: { ignoreHref: true } },
@@ -114,13 +132,14 @@ export function emailText(text: string | undefined, html: string | false | undef
       ],
     });
   }
+  // Each pattern must stay linear on hostile text: none may rescan the same run from every position in it.
   return t
-    .replace(/\[(?:https?:|cid:|mailto:)[^\]\s]*\]/gi, '') // "[https://tracker…]" and "[cid:image001.png]"
-    .replace(/<(?:https?:|mailto:)[^>\s]*>/gi, '')
+    .replace(/\[(?:https?:|cid:|mailto:)[^[\]\s]*\]/gi, '') // "[https://tracker…]" and "[cid:image001.png]"
+    .replace(/<(?:https?:|mailto:)[^<>\s]*>/gi, '')
     .replace(/https?:\/\/\S{80,}/g, '') // very long tracking URLs
     .replace(/^[ \t]*I'?m an image[ \t]*$/gim, '')
     .replace(/^[ \t]*View in browser[ \t]*$/gim, '')
-    .replace(/[ \t ]+\n/g, '\n')
+    .replace(/(?<![ \t ])[ \t ]+\n/g, '\n')
     .replace(/[ \t ]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
