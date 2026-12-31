@@ -993,6 +993,19 @@ test('Immich photos: parents connect it, the kitchen display sees only the picke
     assert.equal((await parent.call('PUT', '/api/settings/photos', { on: true, source: 'all', seconds: 20 })).status, 400);
     assert.equal(calls.length, 0);
 
+    // A tailnet address is as good as a home network one.
+    const home = transport.fetch;
+    const urls: string[] = [];
+    transport.fetch = (url, init) => { urls.push(url); return home(url.replace(/^https?:\/\/[^/]+/, 'http://192.168.1.20:2283'), init); };
+    for (const url of ['https://photos.example.ts.net', 'http://100.64.0.1:2283']) {
+      assert.equal((await parent.call('PUT', '/api/immich', { url, key: 'test-key' })).json.ok, true, url);
+      assert.ok(urls.length && urls.every((u) => u.startsWith(`${url}/api/`)), url);
+      urls.length = 0;
+    }
+    transport.fetch = home;
+    await parent.call('DELETE', '/api/immich');
+    calls.length = 0;
+
     // Only parents connect it or choose what is shown.
     for (const who of [kidA, tablet]) {
       for (const [mth, u, b] of [['GET', '/api/immich'], ['PUT', '/api/immich', { url: 'http://192.168.1.66', key: 'x' }], ['DELETE', '/api/immich'],

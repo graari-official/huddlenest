@@ -69,7 +69,10 @@ next to today's plan.
    `asset.view`. With those, Huddlenest can look at photos but never change or delete one.
 2. In Huddlenest, open More → Settings → Photos from Immich, enter Immich's address (for example
    `http://192.168.1.20:2283`) and the key, and press **Save and test**. If Immich runs on the same computer, still use its
-   home network address: inside Docker, `localhost` means Huddlenest itself.
+   home network address: inside Docker, `localhost` means Huddlenest itself. A Tailscale address works too, by full
+   name (`http://photos.example.ts.net:2283`, or `https://` if you use Tailscale Serve for Immich) or by number
+   (`http://100.x.y.z:2283`), as long as the computer that runs Huddlenest is
+   on your tailnet. Only that computer needs to reach Immich: the tablet gets its pictures from Huddlenest.
 3. Open More → Set up a device, switch on **Show rolling photos from Immich**, and choose an album, your favourites or all
    photos, and how often the photo changes.
 

@@ -102,7 +102,7 @@ export function ImmichSettings() {
       )}
       <p className="text-sm text-muted">Show photos from your own <b>Immich</b> server on the kitchen display. In Immich, open Account Settings → API Keys and make a key with only these permissions: <b>album.read</b>, <b>asset.read</b> and <b>asset.view</b>. Huddlenest can then look but never change anything. The key is stored encrypted.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Label text="Immich address"><input className="field" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="http://192.168.1.20:2283" maxLength={200} inputMode="url" autoCapitalize="none" autoComplete="off" /></Label>
+        <Label text="Immich address" hint="Its home network address, or its Tailscale one, such as http://photos.example.ts.net:2283."><input className="field" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="http://192.168.1.20:2283" maxLength={200} inputMode="url" autoCapitalize="none" autoComplete="off" /></Label>
         <Label text="API key"><input className="field" type="password" value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} placeholder={data.hasKey ? 'Saved. Type to replace' : ''} maxLength={200} autoComplete="new-password" /></Label>
       </div>
       {data.ok && <p className="text-sm text-muted">Next, choose which photos to show under <a className="font-medium text-accent underline" href="#/setup">Set up a device</a>.</p>}
