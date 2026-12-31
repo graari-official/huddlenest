@@ -130,7 +130,7 @@ themes.
 With [Node.js](https://nodejs.org) 24 or newer:
 
 ```sh
-git clone --branch v1.1.1 https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.1.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 npm install && npm --prefix web install && npm run build:web
 npm run demo
@@ -182,7 +182,7 @@ You need a computer that stays on at home (Linux, macOS or Windows) with **Docke
 5 GB of free memory. Never used it? The [guide](docs/guide.md#local-ai) goes through it step by step.
 
 ```sh
-git clone --branch v1.1.1 https://github.com/graari-official/huddlenest huddlenest
+git clone --branch v1.1.0 https://github.com/graari-official/huddlenest huddlenest
 cd huddlenest
 mkdir -p data backups         # create these yourself, so the app is allowed to write to them on Linux
 cp .env.example .env          # then edit .env: set APP_SECRET, or it will not start (the file explains each setting)

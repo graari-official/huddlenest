@@ -8,12 +8,6 @@ Every release says whether it changes the database. After such an update, the on
 
 **Database changes:** none.
 
-## 1.1.1
-
-A security fix for families who use email import.
-
-**Database changes:** none.
-
 - **Safer email import:** a badly built or very long email can no longer slow Huddlenest down or stop it while it reads your mail. The packages that read emails are updated too.
 
 ## 1.1.0
