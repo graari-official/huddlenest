@@ -83,7 +83,7 @@ There are three roles. The server checks the role on every request; the web app 
 |---|---|---|
 | Parent | A password (8 characters or more) | Everything: calendar, chores, rewards, members, settings, the Inbox, the kids' log. |
 | Kid | A 4 to 8 digit PIN, only on a paired device | See the calendar and board, tick their own chores for today, ask for rewards, use lists, use the assistant if parents allow it. |
-| Kitchen display | Started by a parent on that device | A fixed list of requests: read today's plan, tick today's chores, tick and add list items, show the photos picked for it. Everything else is refused. |
+| Kitchen display | Started by anyone in the family on that device | A fixed list of requests: read today's plan, tick today's chores, tick and add list items, show the photos picked for it. Everything else is refused. |
 
 How a request is checked, in order (`app.ts`, then `auth.ts`):
 

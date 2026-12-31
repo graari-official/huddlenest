@@ -8,6 +8,8 @@ Every release says whether it changes the database. After such an update, the on
 
 **Database changes:** none.
 
+- **Anyone can start the kitchen display:** tap your picture and choose "Switch to kitchen display". Kids can too; before, only a parent could, from More → Set up a device.
+
 ## 1.1.1
 
 A security fix for families who use email import, and a light or dark kitchen display.

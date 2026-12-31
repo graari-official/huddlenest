@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CalendarPlus, Copy, KeyRound, LogOut, Palette, Plus, Settings as Cog, Trash2 } from 'lucide-react';
+import { Bell, CalendarPlus, Copy, KeyRound, LogOut, Monitor, Palette, Plus, Settings as Cog, Trash2 } from 'lucide-react';
 import { EMOJI, type Member, type Theme, ago, api, getTheme, setTheme, useApp } from './lib';
-import { KioskSettings } from './Kiosk';
+import { KioskSettings, StartKiosk } from './Kiosk';
 import { ImmichSettings } from './Photos';
 import { ConnectDevices } from './Connect';
 import { AssistantSettings, KidsQuestions } from './Assistant';
@@ -12,12 +12,13 @@ import { Avatar, Btn, ColorPick, EmojiPick, ErrorNote, Label, SectionTitle, Seg,
 // ---------------- "Me" sheet: available to everyone ----------------
 export function MeSheet({ onClose }: { onClose: () => void }) {
   const { me, isParent, signOut, go } = useApp();
-  const [sub, setSub] = useState<'look' | 'secret' | 'feed' | 'push' | null>(null);
+  const [sub, setSub] = useState<'look' | 'secret' | 'feed' | 'push' | 'kiosk' | null>(null);
   const [theme, setThemeState] = useState<Theme>(getTheme);
   if (sub === 'look') return <MemberForm item={me} self onClose={onClose} />;
   if (sub === 'secret') return <SecretForm m={me} self onClose={onClose} />;
   if (sub === 'feed') return <FeedSheet onClose={onClose} />;
   if (sub === 'push') return <NotificationsSheet onClose={onClose} />;
+  if (sub === 'kiosk') return <StartKiosk onClose={onClose} />;
   const Row = ({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) => (
     <button onClick={onClick} className="flex min-h-13 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-sunk">
       <span className="text-muted">{icon}</span>{label}
@@ -31,6 +32,7 @@ export function MeSheet({ onClose }: { onClose: () => void }) {
         <Row icon={<KeyRound size={20} />} label={me.role === 'kid' ? 'Change my PIN' : 'Change my password'} onClick={() => setSub('secret')} />
         <Row icon={<Bell size={20} />} label="Notifications" onClick={() => setSub('push')} />
         <Row icon={<CalendarPlus size={20} />} label="Show the calendar on my phone" onClick={() => setSub('feed')} />
+        <Row icon={<Monitor size={20} />} label="Switch to kitchen display" onClick={() => setSub('kiosk')} />
         {isParent && <Row icon={<Cog size={20} />} label="Settings" onClick={() => { go('settings'); onClose(); }} />}
       </div>
       <div className="card mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
