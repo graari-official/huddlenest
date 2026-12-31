@@ -9,6 +9,7 @@ Every release says whether it changes the database. After such an update, the on
 **Database changes:** none.
 
 - **Safer email import:** a badly built or very long email can no longer slow Huddlenest down or stop it while it reads your mail. The packages that read emails are updated too.
+- **Light or dark kitchen display:** the sun-and-moon button next to Exit sets the display to Light, Dark or Auto, for that screen only.
 
 ## 1.1.0
 
