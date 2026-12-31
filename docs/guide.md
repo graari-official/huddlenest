@@ -273,13 +273,13 @@ Each [release](https://github.com/graari-official/huddlenest/releases) has notes
 database. The app never checks for updates itself. To hear about them, open the repository on GitHub and choose
 Watch → Custom → Releases.
 
-Read the notes, then run this in the `huddlenest` folder, with the version you want in place of `v1.0.0`:
+Read the notes, then run this in the `huddlenest` folder, with the version you want in place of `v1.1.0`:
 
 ```sh
 docker compose stop
 cp data/hub.db hub-before-update.db    # your way back; overwrites the copy from last time
 git fetch --tags
-git checkout v1.0.0
+git checkout v1.1.0
 docker compose up -d --build
 ```
 
