@@ -1090,3 +1090,86 @@ test('Immich photos: parents connect it, the kitchen display sees only the picke
     setMeta('photos.on', null);
   }
 });
+
+test('one-time chores: show from their day until done, pay each kid once, then go away', async () => {
+  const now = today();
+  const once = { title: 'Wash the car', emoji: '🧽', points: 4, freq: 'once', memberIds: [kidId, kid2Id] };
+  const list = async (c: Client, date = now) => (await c.call('GET', `/api/chores?date=${date}`)).json as any[];
+  const balance = async () => (await mom.call('GET', '/api/stars')).json.kids.find((k: any) => k.memberId === kidId).balance;
+  const start = await balance();
+
+  // Planned for tomorrow: not due yet, and a kid can't tick it early.
+  const id = (await mom.call('POST', '/api/chores', { ...once, dueOn: addDays(now, 1) })).json.id;
+  const find = async (date = now) => (await list(mom, date)).find((c) => c.id === id);
+  assert.deepEqual([(await find()).due, (await find()).dueOn, (await find(addDays(now, 1))).due], [false, addDays(now, 1), true]);
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).status, 400);
+
+  // Moved to two days ago: still due today, because nobody has done it.
+  assert.equal((await mom.call('PATCH', `/api/chores/${id}`, { ...once, dueOn: addDays(now, -2) })).status, 200);
+  assert.equal((await find()).due, true);
+  assert.equal((await kidA.call('PATCH', `/api/chores/${id}`, { ...once, dueOn: now })).status, 403);
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).json.balance, start + 4);
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).json.balance, start + 4); // no double pay
+  assert.equal((await mom.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true, date: addDays(now, -1) })).json.balance, start + 4); // nor for another day
+  assert.deepEqual([(await find()).doneBy, (await find()).doneEarlier], [[kidId], []]);
+  // Tomorrow it is over for Ava, but still there for Ben.
+  assert.deepEqual((await find(addDays(now, 1))).doneEarlier, [kidId]);
+
+  // Once Ben is done too it stays today (so it can be unticked) and is gone tomorrow. Ava's stars stay.
+  await mom.call('POST', `/api/chores/${id}/done`, { memberId: kid2Id, done: true });
+  assert.ok(await find());
+  assert.equal(await find(addDays(now, 1)), undefined);
+  assert.equal(await balance(), start + 4);
+
+  // Giving a finished chore a new day starts it again, and unticking takes back only the new round's stars.
+  await mom.call('PATCH', `/api/chores/${id}`, { ...once, dueOn: now });
+  assert.deepEqual((await find()).doneBy, []);
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: true })).json.balance, start + 8);
+  assert.equal((await kidA.call('POST', `/api/chores/${id}/done`, { memberId: kidId, done: false })).json.balance, start + 4);
+  await mom.call('DELETE', `/api/chores/${id}`);
+});
+
+test('one-time chores: the 5 pm nudge counts one that is still open, not a future or finished one', async () => {
+  const push = await import('../push.ts');
+  const { nowLocal } = await import('../time.ts');
+  const orig = push.transport.send;
+  const sent: any[] = [];
+  push.transport.send = (async (_s: any, payload: string) => { sent.push(JSON.parse(payload)); return { statusCode: 201 }; }) as any;
+  run('DELETE FROM push_sent');
+  run('UPDATE chores SET archived=1'); // only this test's chores count
+  run('DELETE FROM push_prefs'); // an earlier test switched Ava's chore nudge off
+  run('INSERT INTO push_subs(member_id,endpoint,p256dh,auth) VALUES(?,?,?,?)', kidId, 'https://fcm.googleapis.com/fcm/send/once', 'B'.repeat(87), 'a'.repeat(22));
+  // An instant today whose local time is between 17:00 and 20:00.
+  let at = new Date();
+  for (let i = -24; i <= 24; i++) {
+    const t = new Date(Date.now() + i * 3600_000);
+    const l = nowLocal(t);
+    if (l.date === today() && l.time >= '17:00' && l.time < '20:00') at = t;
+  }
+  const add = async (dueOn: string) => (await mom.call('POST', '/api/chores', { title: 'Sweep', emoji: '🧹', points: 1, freq: 'once', dueOn, memberIds: [kidId] })).json.id;
+  await add(addDays(today(), 1));
+  const old = await add(addDays(today(), -3));
+  const nudges = async () => { sent.length = 0; run('DELETE FROM push_sent'); await push.sendReminders(at); return sent.filter((s) => s.tag === 'chores').map((s) => s.title); };
+  assert.deepEqual(await nudges(), ['1 chore left today']);
+  await kidA.call('POST', `/api/chores/${old}/done`, { memberId: kidId, done: true });
+  assert.deepEqual(await nudges(), []);
+  push.transport.send = orig;
+  run('DELETE FROM push_subs');
+});
+
+test('upgrading to one-time chores keeps every chore, who it is for and what was done', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { migrate, MIGRATIONS } = await import('../db.ts');
+  const old = new DatabaseSync(':memory:');
+  old.exec('PRAGMA foreign_keys=ON');
+  migrate(old, MIGRATIONS.slice(0, 11));
+  old.exec(`INSERT INTO members(id,name,role,color,emoji,secret_hash,ics_token) VALUES(1,'Ava','kid','pink','x','x','x');
+    INSERT INTO chores(id,title,points,freq,days) VALUES(1,'Bed',1,'daily','0,2'),(2,'Room',5,'weekly',NULL);
+    INSERT INTO chore_members VALUES(1,1),(2,1);
+    INSERT INTO completions(chore_id,member_id,period,day) VALUES(1,1,'2026-11-02','2026-11-02');`);
+  migrate(old);
+  const rows = (sql: string) => old.prepare(sql).all().map((r) => Object.values(r));
+  assert.deepEqual(rows('SELECT title,freq,days,due_on FROM chores ORDER BY id'), [['Bed', 'daily', '0,2', null], ['Room', 'weekly', null, null]]);
+  assert.deepEqual([rows('SELECT * FROM chore_members').length, rows('SELECT * FROM completions').length], [2, 1]);
+  assert.throws(() => old.exec(`UPDATE chores SET freq='hourly'`), /CHECK/);
+});

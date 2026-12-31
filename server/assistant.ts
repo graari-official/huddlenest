@@ -85,13 +85,16 @@ export function familyFacts(s: Speaker): string {
   const assigned = all<any>('SELECT chore_id, member_id FROM chore_members');
   const kids = people.filter((p) => p.role === 'kid' && (parent || p.id === m.id));
   const choreLines = kids.map((k) => {
-    const mine = chores.filter((c) => assigned.some((a) => a.chore_id === c.id && a.member_id === k.id));
+    const doneOn = (c: any) => all<any>('SELECT day FROM completions WHERE chore_id=? AND member_id=? AND period=?', c.id, k.id, periodFor(c, now))[0]?.day;
+    const mine = chores.filter((c) => assigned.some((a) => a.chore_id === c.id && a.member_id === k.id)
+      && !(c.freq === 'once' && doneOn(c) < now)); // one-time and done on an earlier day: over
     if (!mine.length) return `- ${k.name}: no chores`;
     const list = mine.map((c) => {
       const due = isDue(c, now);
-      const done = !!all<any>('SELECT 1 FROM completions WHERE chore_id=? AND member_id=? AND period=?', c.id, k.id, periodFor(c, now)).length;
+      const done = !!doneOn(c);
       const state = c.freq === 'weekly' ? (done ? 'done this week' : 'not done yet this week') : !due ? 'not due today' : done ? 'done today' : 'not done yet today';
-      return `${c.title} (${c.freq}, ${c.points} stars, ${state})`;
+      const freq = c.freq === 'once' ? `one time, from ${c.due_on}` : c.freq;
+      return `${c.title} (${freq}, ${c.points} stars, ${state})`;
     });
     return `- ${k.name}: ${list.join('; ')}`;
   });

@@ -53,31 +53,51 @@ const questJson = (q: any) => q && {
 // ---- Chores ----
 const ChoreIn = z.object({
   title: z.string().trim().min(1).max(80), emoji: Emoji, points: z.number().int().min(0).max(100),
-  freq: z.enum(['daily', 'weekly']), days: z.array(z.number().int().min(0).max(6)).max(7).nullable().default(null),
+  freq: z.enum(['daily', 'weekly', 'once']), days: z.array(z.number().int().min(0).max(6)).max(7).nullable().default(null),
+  dueOn: DateStr.nullable().default(null), // one-time chores only: the day it first shows; it stays until done
   memberIds: z.array(z.number().int()).min(1, 'Pick who does this chore').max(30),
 });
-export const periodFor = (chore: any, date: string) => (chore.freq === 'weekly' ? mondayOf(date) : date);
+export const periodFor = (chore: any, date: string) =>
+  chore.freq === 'once' ? 'once' : chore.freq === 'weekly' ? mondayOf(date) : date;
 export const isDue = (chore: any, date: string) =>
-  chore.freq === 'weekly' || !chore.days || chore.days.split(',').map(Number).includes(weekday(date));
+  chore.freq === 'once' ? date >= chore.due_on
+    : chore.freq === 'weekly' || !chore.days || chore.days.split(',').map(Number).includes(weekday(date));
+
+const assignedTo = (choreId: number): number[] => all<any>(
+  'SELECT cm.member_id FROM chore_members cm JOIN members m ON m.id=cm.member_id AND m.archived=0 WHERE chore_id=?', choreId,
+).map((r) => r.member_id);
+/** A one-time chore is finished once everyone it is for has done it. */
+const finished = (memberIds: number[], doneBy: number[]) => memberIds.length > 0 && memberIds.every((m) => doneBy.includes(m));
 
 stars.get('/chores', (c) => {
   const date = DateStr.parse(c.req.query('date') ?? today());
   const chores = all<any>('SELECT * FROM chores WHERE archived=0 ORDER BY freq, id');
-  return c.json(chores.map((ch) => ({
-    id: ch.id, title: ch.title, emoji: ch.emoji, points: ch.points, freq: ch.freq,
-    days: ch.days ? ch.days.split(',').map(Number) : null, due: isDue(ch, date),
-    memberIds: all<any>(
-      'SELECT cm.member_id FROM chore_members cm JOIN members m ON m.id=cm.member_id AND m.archived=0 WHERE chore_id=?', ch.id,
-    ).map((r) => r.member_id),
-    doneBy: all<any>('SELECT member_id FROM completions WHERE chore_id=? AND period=?', ch.id, periodFor(ch, date)).map((r) => r.member_id),
-  })));
+  return c.json(chores.map((ch) => {
+    const memberIds = assignedTo(ch.id);
+    const done = all<any>('SELECT member_id, day FROM completions WHERE chore_id=? AND period=?', ch.id, periodFor(ch, date));
+    // One-time chores leave a kid's list the day after they did it, and leave the app once everyone has.
+    const doneEarlier: number[] = ch.freq === 'once' ? done.filter((r) => r.day < date).map((r) => r.member_id) : [];
+    return {
+      id: ch.id, title: ch.title, emoji: ch.emoji, points: ch.points, freq: ch.freq,
+      days: ch.days ? ch.days.split(',').map(Number) : null, dueOn: ch.due_on, due: isDue(ch, date),
+      memberIds, doneBy: done.map((r) => r.member_id), doneEarlier,
+    };
+  }).filter((ch) => !finished(ch.memberIds, ch.doneEarlier)));
 });
 
 function saveChore(id: number | null, b: z.infer<typeof ChoreIn>): number {
   return tx(() => {
     const days = b.freq === 'daily' && b.days && b.days.length && b.days.length < 7 ? [...new Set(b.days)].sort().join(',') : null;
-    if (id) run('UPDATE chores SET title=?,emoji=?,points=?,freq=?,days=? WHERE id=?', b.title, b.emoji, b.points, b.freq, days, id);
-    else id = run('INSERT INTO chores(title,emoji,points,freq,days) VALUES(?,?,?,?,?)', b.title, b.emoji, b.points, b.freq, days);
+    const dueOn = b.freq === 'once' ? b.dueOn ?? today() : null;
+    if (id) {
+      const old = get<any>('SELECT due_on FROM chores WHERE id=?', id);
+      // Everyone did it and a parent picks a new day: that is a new round, so it can be done (and earn stars) again.
+      if (dueOn && old && old.due_on !== dueOn) {
+        const doneBy = all<any>(`SELECT member_id FROM completions WHERE chore_id=? AND period='once'`, id).map((r) => r.member_id);
+        if (finished(assignedTo(id), doneBy)) run(`UPDATE completions SET period='once:' || id WHERE chore_id=? AND period='once'`, id);
+      }
+      run('UPDATE chores SET title=?,emoji=?,points=?,freq=?,days=?,due_on=? WHERE id=?', b.title, b.emoji, b.points, b.freq, days, dueOn, id);
+    } else id = run('INSERT INTO chores(title,emoji,points,freq,days,due_on) VALUES(?,?,?,?,?,?)', b.title, b.emoji, b.points, b.freq, days, dueOn);
     run('DELETE FROM chore_members WHERE chore_id=?', id);
     for (const m of new Set(b.memberIds)) {
       kid(m);

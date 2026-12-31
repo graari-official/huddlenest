@@ -6,7 +6,9 @@ Every release says whether it changes the database. After such an update, the on
 
 ## Unreleased
 
-**Database changes:** none.
+**Database changes:** yes, for one-time chores. It runs by itself when Huddlenest starts. To go back to 1.1.1 or older after updating, restore a backup made before the update.
+
+- **One-time chores:** a chore can be Daily, Weekly or One time. Pick the day for a one-time chore: it shows up on that day, stays until it's done, then goes away.
 
 ## 1.1.1
 
