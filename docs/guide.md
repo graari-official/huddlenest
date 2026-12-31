@@ -60,6 +60,9 @@ Three buttons at the top switch pages:
 
 After two minutes without a touch the display goes back to Home.
 
+The sun-and-moon button next to Exit sets the display to **Light**, **Dark** or **Auto**, which follows the tablet's own
+light/dark setting. The choice is for that screen only and is remembered.
+
 ## Photos from Immich (optional)
 
 If your family keeps its photos in [Immich](https://immich.app), the kitchen display can show them, one after another,

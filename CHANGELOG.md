@@ -8,6 +8,7 @@ Every release says whether it changes the database. After such an update, the on
 
 **Database changes:** none.
 
+- **Light or dark kitchen display:** the sun-and-moon button next to Exit sets the display to Light, Dark or Auto, for that screen only.
 - **Name your assistant:** a parent can give the AI helper a name in More → AI management. It replaces "Ask" in the menu, the assistant answers to it, and "Hey Sunny, add milk to groceries" works.
 - **Backups fixed:** your own copies in the backups folder, such as `hub-pre-update.db`, no longer count toward the 21 nightly backups kept. Before, they could push out all but the newest one, and the clean-up could delete them too.
 - **Week and Lists on the kitchen display:** see the next seven days, and add to or tick off any list. The home page also has a box for adding groceries.
