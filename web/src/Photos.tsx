@@ -33,19 +33,22 @@ function useRolling(photos: Photo[] | undefined, seconds: number) {
   return shown;
 }
 
-/** Rolling family photos on the kitchen display. Takes no space when they are off or Immich has never answered. */
-export function PhotoFrame({ className }: { className?: string }) {
+/** Empty while photos are off or none has loaded yet, so the display can lay itself out without them. */
+export function useKioskPhotos() {
   const { data } = useQuery({
     queryKey: ['photos'], queryFn: () => api<{ seconds: number; photos: Photo[] }>('GET', '/photos'),
     refetchInterval: 5 * 60_000, // the server picks new ones every half hour
   });
-  const shown = useRolling(data?.photos, data?.seconds ?? 20);
+  return useRolling(data?.photos, data?.seconds ?? 20);
+}
+
+/** The big rolling photo on the kitchen display. */
+export function PhotoFrame({ shown, className }: { shown: Photo[]; className?: string }) {
   const taken = shown.at(-1)?.taken;
-  if (!shown.length) return null;
   return (
     <section aria-label="Photos" className={className}>
       <SectionTitle>Photos</SectionTitle>
-      <div className="card relative aspect-[4/3] overflow-hidden max-lg:aspect-video">
+      <div className="card relative aspect-video max-h-[calc(100dvh-22rem)] w-full overflow-hidden">
         {shown.map((p) => (
           <div key={p.id} className="absolute inset-0 overflow-hidden bg-sunk [animation:fade_1.2s_ease-out]">
             {/* Tall photos are shown whole, over a blurred copy of themselves, so nobody's head is cut off. */}
