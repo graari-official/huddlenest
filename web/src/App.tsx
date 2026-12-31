@@ -45,7 +45,7 @@ export function Root() {
 }
 
 const TOPICS: Record<string, string[]> = {
-  members: ['bootstrap'], settings: ['bootstrap'], events: ['events'], chores: ['chores'], stars: ['stars', 'ledger'], quest: ['stars'],
+  members: ['bootstrap'], settings: ['bootstrap', 'assistant'], events: ['events'], chores: ['chores'], stars: ['stars', 'ledger'], quest: ['stars'],
   rewards: ['rewards'], lists: ['lists'], messages: ['messages', 'board-unread'], inbox: ['inbox', 'inbox-count'], assistant: ['assistant-log'],
   ...moduleTopics,
 };

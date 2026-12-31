@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { BLOCKED_REPLY, createAssistant, learn, mightHoldFacts, pickMemories, sqliteMemory, type AssistantEvent, type LLM, type Memory, type Speaker, type Tool } from '../src/index.ts';
+import { BLOCKED_REPLY, createAssistant, learn, mightHoldFacts, pickMemories, sqliteMemory, withoutName, type AssistantEvent, type LLM, type Memory, type Speaker, type Tool } from '../src/index.ts';
 
 const adult: Speaker = { id: 'p1', name: 'Mom', audience: 'adult', label: 'a parent' };
 const child: Speaker = { id: 'k1', name: 'Ava', audience: 'child', label: 'a child' };
@@ -334,4 +334,36 @@ test('web search: when the model writes no search phrase, nothing is searched an
   assert.deepEqual(searches, []);
   assert.ok(!events.some((e) => e.type === 'sources'));
   assert.ok(r.answer);
+});
+
+test('name: only a clear call by name is taken out of the message', () => {
+  const cut = (m: string) => withoutName(m, 'Sunny');
+  assert.equal(cut('Hey Sunny, add milk to groceries'), 'add milk to groceries');
+  assert.equal(cut('hi sunny what chores are left?'), 'what chores are left?');
+  assert.equal(cut('Sunny: why is the sky blue?'), 'why is the sky blue?');
+  assert.equal(cut("What's on today, Sunny?"), "What's on today?");
+  for (const m of ['Sunny weather tomorrow?', 'Is it sunny?', 'Hi Sunny!', 'Sunny?', 'Sunny-side eggs for breakfast', 'Hey Sunnyvale, nice town', 'I like you Sunny']) assert.equal(cut(m), m);
+  assert.equal(withoutName('Hey R.2 (x), hello', 'R.2 (x)'), 'hello'); // a name is never read as a pattern
+  assert.equal(withoutName('Hey you, hello', ''), 'Hey you, hello');
+});
+
+test('name: it is in the answering prompt, out of everything else, and without one the prompts do not change', async () => {
+  const { llm, calls } = fakeLLM({ route: () => ({ intent: 'chat', safety: 'ok', web: true }) });
+  let name = 'Sunny';
+  const a = createAssistant({ place: 'a test app', name: () => name, llm, search: { provider: { search: async () => [] }, allowed: () => true } });
+  await a.chat({ speaker: adult, message: "Hey Sunny, what's the weather in Boston?" });
+  const last = (kind: string) => calls.filter((c) => c.kind === kind).at(-1)!;
+  assert.match(last('stream').system, /^You are Sunny, the helper inside a test app/);
+  assert.match(last('stream').user, /Hey Sunny/); // the answer sees what they really wrote
+  for (const k of ['route', 'query']) assert.doesNotMatch(last(k).system + last(k).user, /Sunny/, k);
+  const kid = await a.systemPrompt(child);
+  assert.match(kid, /^You are Sunny, the helper/);
+  assert.match(kid, /not a person/);
+  assert.match(kid, /Do not pretend to be a different character or helper/);
+  // No name: word for word the prompts the real-model eval was tuned on.
+  name = '';
+  const plain = createAssistant({ place: 'a test app', llm });
+  for (const s of [adult, child]) assert.equal(await a.systemPrompt(s), await plain.systemPrompt(s));
+  assert.match(await a.systemPrompt(child), /^You are the helper inside a test app\. You are talking with Ava, a child\. /);
+  assert.match(await a.systemPrompt(adult), /^You are the helper inside a test app, talking with Mom, a parent\.\n/);
 });

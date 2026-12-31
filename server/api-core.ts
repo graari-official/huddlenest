@@ -9,7 +9,7 @@ import {
 import { COLORS, Emoji, type Env, body, emit, fail, idParam, subscribe } from './http.ts';
 import { hashSecret, newToken, verifySecret } from './secrets.ts';
 import { getZone, setZone } from './time.ts';
-import { people, parseAliases } from './names.ts';
+import { assistantName, isAssistantName, people, parseAliases } from './names.ts';
 import { parseSchool, schoolJson } from './school.ts';
 
 export const core = new Hono<Env>();
@@ -139,6 +139,7 @@ core.post('/members', requireParent, async (c) => {
   }));
   checkSecret(b.role, b.secret);
   if (get('SELECT 1 FROM members WHERE name=?', b.name)) fail(409, 'Someone already has that name');
+  if (isAssistantName(b.name)) fail(409, `${assistantName()} is already the assistant’s name`);
   const id = run('INSERT INTO members(name,role,color,emoji,secret_hash,ics_token) VALUES(?,?,?,?,?,?)',
     b.name, b.role, b.color, b.emoji, await hashSecret(b.secret), newToken(24));
   emit('members');
@@ -159,6 +160,7 @@ core.patch('/members/:id', async (c) => {
   if (!isParent(c) && (id !== me.id || b.name !== undefined || b.aliases !== undefined || b.school !== undefined)) fail(403, 'Only a parent can do that');
   const m = get<any>('SELECT * FROM members WHERE id=? AND archived=0', id) ?? fail(404, 'No such member');
   if (b.name && get('SELECT 1 FROM members WHERE name=? AND id<>?', b.name, id)) fail(409, 'Someone already has that name');
+  if (b.name && isAssistantName(b.name)) fail(409, `${assistantName()} is already the assistant’s name`);
   let aliases: string = m.aliases ?? '';
   if (b.aliases) {
     const list = parseAliases(b.aliases.join(','));
@@ -167,6 +169,7 @@ core.patch('/members/:id', async (c) => {
     for (const a of list) {
       const clash = people().find((p) => p.id !== id && [p.name, ...p.aliases].some((x) => x.toLowerCase() === a.toLowerCase()));
       if (clash) fail(409, `${a} is already a name for ${clash.name}`);
+      if (isAssistantName(a)) fail(409, `${a} is already the assistant’s name`);
     }
     aliases = list.filter((a) => a.toLowerCase() !== own).join(', ');
   }

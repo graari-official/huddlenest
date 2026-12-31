@@ -1,6 +1,7 @@
 // The assistant engine: sort the message, then draft with a tool, refuse (children), or answer (optionally with
 // web results and remembered facts), then learn anything worth remembering. Hosts plug everything app-specific in.
 import { learn, pickMemories } from './memory.ts';
+import { withoutName } from './name.ts';
 import { BLOCKED_REPLY, adultRules, childRules, kidWebBlock, looksDeclined, memoryBlock, webBlock } from './prompts.ts';
 import { normaliseSites, restrictToKidSites, siteOf } from './kidsearch.ts';
 import { type RouterHints, route, transcript } from './router.ts';
@@ -15,6 +16,8 @@ import type {
 export interface AssistantOptions {
   /** Where the assistant lives, e.g. "the Robinsons' private family planner app". A function if it can change. */
   place: string | (() => string);
+  /** What the assistant is called, e.g. "Sunny". Empty or left out = no name. A function if it can change. */
+  name?: string | (() => string);
   llm: LLM;
   tools?: Tool[];
   /** App facts and capabilities for this speaker (calendar, what the tools can do...). Appended to the prompt. */
@@ -48,13 +51,14 @@ export function createAssistant(o: AssistantOptions) {
   const tools = o.tools ?? [];
   const conv = o.conversation ?? memoryConversation();
   const place = () => (typeof o.place === 'function' ? o.place() : o.place);
+  const name = () => ((typeof o.name === 'function' ? o.name() : o.name) ?? '').trim();
   const toolFor = (s: Speaker, name: string) => tools.find((t) => t.name === name && (!t.audiences || t.audiences.includes(s.audience)));
 
   async function systemPrompt(s: Speaker, opt: { safety?: Safety; web?: { query: string; results: WebResult[] }; memories?: Memory[] } = {}) {
     const notes = ((await o.notes?.(s)) ?? '').trim();
     const ctx = ((await o.context?.(s)) ?? '').trim();
     const parts = [
-      s.audience === 'child' ? childRules(s, place(), opt.safety ?? 'ok', !!opt.web) : adultRules(s, place()),
+      s.audience === 'child' ? childRules(s, place(), opt.safety ?? 'ok', !!opt.web, name()) : adultRules(s, place(), name()),
       notes,
       memoryBlock(opt.memories ?? [], s),
       ctx,
@@ -64,7 +68,8 @@ export function createAssistant(o: AssistantOptions) {
   }
 
   async function chat(req: ChatRequest, emit: (e: AssistantEvent) => Awaitable<void> = () => {}): Promise<ChatResult> {
-    const { speaker: s, message, signal } = req;
+    const { speaker: s, signal } = req;
+    const message = withoutName(req.message, name()); // what they want, without "Hey Sunny,"
     const child = s.audience === 'child';
     await emit({ type: 'status', state: 'thinking' });
     const turns = conv.get(s.id);
@@ -125,7 +130,7 @@ export function createAssistant(o: AssistantOptions) {
         const system = (await systemPrompt(s, { safety, web: found, memories })) + (toolFailed
           ? '\n\nIf this message asks you to add, put or set up something: drafting it just failed and nothing was added or changed. Say so plainly and ask them to try again. Never say it was added.'
           : '');
-        answer = await o.llm.stream(system, turns, message, (t) => void emit({ type: 'token', t }), signal);
+        answer = await o.llm.stream(system, turns, req.message, (t) => void emit({ type: 'token', t }), signal);
         if (memories.length) await o.memory!.store.touch(memories.map((m) => m.id));
         if (child && !flag && looksDeclined(answer)) flag = 'sensitive';
         answered = !!answer.trim();
@@ -135,7 +140,7 @@ export function createAssistant(o: AssistantOptions) {
         }
       }
     }
-    conv.add(s.id, message, remembered || answer);
+    conv.add(s.id, req.message, remembered || answer);
 
     const live = !signal?.aborted && !(child && flag); // nothing extra for refused or sensitive child questions
 
@@ -181,7 +186,7 @@ export function createAssistant(o: AssistantOptions) {
   return {
     chat,
     systemPrompt,
-    route: (s: Speaker, message: string, turns: ReturnType<ConversationStore['get']> = []) => route(o.llm, s, message, turns, tools, place(), o.router),
+    route: (s: Speaker, message: string, turns: ReturnType<ConversationStore['get']> = []) => route(o.llm, s, withoutName(message, name()), turns, tools, place(), o.router),
     reset: (speakerId: string) => conv.clear(speakerId),
   };
 }

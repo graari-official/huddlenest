@@ -24,6 +24,7 @@ What the engine does for every message:
 |---|---|---|
 | Model | `LLM` | `openAICompatible({ baseUrl, model, apiKey? })` — Ollama, LM Studio, llama.cpp, vLLM, hosted APIs |
 | Tools | `Tool` (`name`, `when`, `audiences?`, `draft`, `reply`, `note?`) | — app-specific |
+| Name | `name: string \| () => string` (optional) | — e.g. "Sunny". It introduces itself with it, and "Hey Sunny, …" is stripped before sorting, tools, search and memory |
 | Context | `(speaker) => string` | — app-specific (e.g. "here is the calendar") |
 | Notes | `(speaker) => string` | — owner guidance, e.g. "The kids are 7." |
 | Web search | `SearchProvider` + `allowed(speaker)` | `searxng({ baseUrl })` |
