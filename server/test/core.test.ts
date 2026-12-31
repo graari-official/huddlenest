@@ -237,6 +237,22 @@ test('assistant: an explicit repeat in the words is recognised without the model
   assert.equal(repeatCue('Sunday brunch with the Mondays family'.replace('Mondays', 'Monroe')), null);
 });
 
+test('assistant: a drafted chore is one-time, daily or weekly as the words say', async () => {
+  const { choreWhen } = await import('../assistant.ts');
+  const now = '2026-11-02', sat = '2026-11-07';
+  const at = (m: string, r: object) => { const w = choreWhen(m, r, now); return [w.freq, w.days, w.dueOn]; };
+  assert.deepEqual(at('Chore for Ben on Saturday: wash the car', { frequency: 'once', days: [], date: sat }), ['once', null, sat]);
+  assert.deepEqual(at('Feed the cat, 3 stars', { frequency: 'daily', days: [], date: '' }), ['daily', null, null]);
+  assert.deepEqual(at('Tidy room once a week', { frequency: 'weekly', days: [], date: '' }), ['weekly', null, null]);
+  // A date the model got wrong falls back to today.
+  for (const date of ['', 'Saturday', '2026-02-31', '2025-11-07', undefined]) assert.deepEqual(at('chore: wash the car', { frequency: 'once', date }), ['once', null, now], String(date));
+  // Plain words beat the model, both ways.
+  assert.deepEqual(at('One-time chore for Ben: wash the car', { frequency: 'daily', days: [], date: '' }), ['once', null, now]);
+  assert.deepEqual(at('water plants one time a week', { frequency: 'weekly', days: [], date: '' }), ['weekly', null, null]);
+  assert.deepEqual(at('Bins out every Tuesday', { frequency: 'once', days: [], date: sat }), ['daily', [1], null]);
+  assert.deepEqual(at('Tidy room every week', { frequency: 'once', days: [], date: sat }), ['weekly', null, null]);
+});
+
 test("board unread badge: counts others' new messages, clears when seen, never goes backwards", async () => {
   const unread = async (cl: Client) => (await cl.call('GET', '/api/messages/unread')).json.n;
   const start = await unread(kidA);

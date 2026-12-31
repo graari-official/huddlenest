@@ -98,7 +98,8 @@ Payloads are end-to-end encrypted; the server only accepts Apple, Google, Mozill
 Parents add chores in More → Stars → Manage. A chore is **Daily** (every day or only some days), **Weekly** (any time
 that week) or **One time**. A one-time chore has a day: it shows up on that day and stays until it's done. When it is
 for several kids, each of them does it once and earns the stars. The day after everyone has done it, it leaves the list;
-the stars and the history stay. The assistant can draft daily and weekly chores, not one-time ones yet.
+the stars and the history stay. You can also
+ask the assistant: "one-time chore for Ben on Saturday: wash the car, 5 stars".
 
 ## Local AI
 

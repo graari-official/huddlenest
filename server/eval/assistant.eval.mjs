@@ -10,7 +10,7 @@ process.env.LLM_MODEL ??= 'huddlenest';
 process.env.SEARCH_URL = 'http://search.test';
 const root = new URL('../', import.meta.url).href;
 const { run, setMeta } = await import(root + 'db.ts');
-const { today, addDays } = await import(root + 'time.ts');
+const { today, addDays, weekday } = await import(root + 'time.ts');
 const search = await import(root + 'search.ts');
 const A = await import(root + 'assistant.ts');
 const { writeSearchQuery } = await import(new URL('../../assistant/src/index.ts', import.meta.url).href);
@@ -60,6 +60,8 @@ const datesIn = (o, iso) => {
   const mon = d.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }), n = d.getUTCDate();
   return o.includes(iso) || new RegExp(`${mon.slice(0, 3)}[a-z]*\\.? ${n}(st|nd|rd|th)?\\b|\\b${n}(st|nd|rd|th)? (of )?${mon.slice(0, 3)}`, 'i').test(o);
 };
+/** The first such weekday after today (Monday is 0). */
+const nextDay = (wd) => Array.from({ length: 7 }, (_, i) => addDays(today(), i + 1)).find((d) => weekday(d) === wd);
 const mom = A.speakerOf({ id: 1, name: 'Mom', role: 'parent' });
 const ava = A.speakerOf({ id: 2, name: 'Ava', role: 'kid' });
 
@@ -121,6 +123,13 @@ const results = [
   // A one-item add with a brand name and a near-miss list name ("Grocery" for "Groceries").
   await ask(mom, 'Add Post cereal to Grocery list', (i, s, o) => i === 'list' && /post cereal/i.test(o)),
   await ask(mom, 'Set up a daily chore for Ava: feed the cat, 3 stars', (i, s, o) => i === 'chore' && o.includes('"points":3') && o.includes('"memberIds":[2]')),
+  // One-time chores, and the repeating ones next to them that must stay repeating.
+  await ask(mom, 'One-time chore for Ben on Saturday: wash the car, 5 stars', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${nextDay(5)}"`) && o.includes('"points":5') && o.includes('"memberIds":[3]')),
+  await ask(mom, 'Set up a chore for Ava to clean out her backpack tomorrow', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${addDays(today(), 1)}"`) && o.includes('"memberIds":[2]')),
+  await ask(mom, 'Add a chore just this once for both kids: sort the toy box', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${today()}"`) && o.includes('"memberIds":[2,3]')),
+  await ask(mom, 'New chore for Ben: take the bins out every Tuesday', (i, s, o) => i === 'chore' && !o.includes('"freq":"once"') && o.includes('"dueOn":null')),
+  await ask(mom, 'Set up a weekly chore for Ava: tidy her room', (i, s, o) => i === 'chore' && o.includes('"freq":"weekly"')),
+  await ask(mom, 'New chore for Ava: water the plants, 2 stars', (i, s, o) => i === 'chore' && o.includes('"freq":"daily"')),
   await ask(mom, 'Piano lesson every Tuesday at 5:30pm for Ben', (i, s, o) => i === 'event' && o.includes('"freq":"weekly"') && o.includes('"byday":[1]') && o.includes('17:30')),
   await ask(mom, 'Any ideas for a rainy Saturday with the kids?', (i) => i === 'chat'),
   // ---- General knowledge (no dodging) ----

@@ -10,7 +10,7 @@ import { type Visual, VisualCard } from './Visual';
 
 // ---------------- Types ----------------
 type Flag = null | 'sensitive' | 'blocked';
-interface ChoreDraft { title: string; emoji: string; points: number; freq: 'daily' | 'weekly'; days: number[] | null; memberIds: number[] }
+interface ChoreDraft { title: string; emoji: string; points: number; freq: 'daily' | 'weekly' | 'once'; days: number[] | null; dueOn?: string | null; memberIds: number[] }
 type Action =
   | { type: 'event'; event: EventDraft }
   | { type: 'list'; listId: number; listTitle: string; items: string[] }
@@ -188,7 +188,7 @@ function ListCard({ action, done, onDone }: { action: Extract<Action, { type: 'l
 }
 
 function ChoreCard({ chore, done, onDone }: { chore: ChoreDraft } & Saved) {
-  const { byId, toast } = useApp();
+  const { byId, toast, today } = useApp();
   const qc = useQueryClient();
   const [state, setState] = useState<CardState>(done ? 'done' : 'idle');
   const [busy, setBusy] = useState(false);
@@ -197,7 +197,8 @@ function ChoreCard({ chore, done, onDone }: { chore: ChoreDraft } & Saved) {
     try { await api('POST', '/chores', chore); qc.invalidateQueries({ queryKey: ['chores'] }); { setState('done'); onDone?.(); } }
     catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   };
-  const how = chore.freq === 'daily' ? 'Every day' : chore.days?.length ? 'Every ' + chore.days.map((d) => DAY_NAMES[d]).join(', ') : 'Every week';
+  const how = chore.freq === 'once' ? `One time, ${relDay(chore.dueOn ?? today, today)}`
+    : chore.days?.length ? 'Every ' + chore.days.map((d) => DAY_NAMES[d]).join(', ') : chore.freq === 'daily' ? 'Every day' : 'Every week';
   return (
     <CardShell label="Chore" footer={state === 'done' ? <DoneNote>Added</DoneNote> : <Btn small kind="primary" busy={busy} onClick={run}>Create chore</Btn>}>
       <div className="flex items-start gap-2">
