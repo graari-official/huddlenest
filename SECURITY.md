@@ -16,7 +16,7 @@ Fixes go into a new [release](https://github.com/graari-official/huddlenest/rele
 - **Never expose the app to the internet** (no router port-forward). Use it on your home network and, for phones
   away from home, a private network such as Tailscale. See [Reaching it from phones](docs/guide.md#reaching-it-from-phones).
 - Set a long random `APP_SECRET` in `.env` and keep `.env` and `data/` out of git and out of cloud-synced folders.
-- Back up `data/hub.db` *and* `.env` together: without `APP_SECRET` the saved mailbox password and push keys
+- Back up `data/hub.db` *and* `.env` together: without `APP_SECRET` the saved mailbox password, Immich key and push keys
   can't be decrypted.
 - Keep up with releases: [how to upgrade](docs/guide.md#upgrade), and how to be told about new ones.
 
@@ -38,6 +38,9 @@ Fixes go into a new [release](https://github.com/graari-official/huddlenest/rele
   emails and web results is treated as data, and nothing drafted from it is added without a person.
 - **Mailbox password and push keys** are encrypted with `APP_SECRET` (AES-256-GCM); IMAP uses verified TLS, read-only.
   In Docker the server refuses to start without an `APP_SECRET`.
+- **Photos from Immich** (optional): the API key is encrypted the same way, needs read-only permissions and is only ever sent
+  to the address a parent typed. Browsers never get the key or the address. The kitchen display can fetch only the photos
+  picked for its slideshow, without places, names or file names; kids' sign-ins can't fetch any.
 - **Web search** only ever sends a short phrase the local AI wrote. If the AI writes none, nothing is searched.
 - **Kids and the AI:** every question a child asks, and anything the AI writes down from their voice typing, is in
   the parents' log.
@@ -50,7 +53,7 @@ How the parts fit together: [docs/architecture.md](docs/architecture.md).
 - On the plain `http://` home address, traffic on your Wi-Fi is not encrypted. Use the HTTPS address on networks you
   don't fully trust.
 - The whole calendar, including event notes, is visible to every signed-in family member.
-- The database file itself is not encrypted (only the mailbox password and push keys are). Whoever can read the
+- The database file itself is not encrypted (only the mailbox password, the Immich API key and push keys are). Whoever can read the
   server's disk or a backup can read it; use disk encryption if that matters to you.
 - The private link of a calendar feed works for anyone who has it. Make a new one in Settings if it leaks.
 - Kid-safe answers depend on a small local model and its rules. The parents' log is the backstop.

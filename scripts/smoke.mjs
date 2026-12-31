@@ -112,7 +112,7 @@ try {
   const later = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
   for (const url of ['/api/members', '/api/settings', `/api/events?from=${today}&to=${later}`, '/api/chores', '/api/stars',
     '/api/rewards', '/api/lists', '/api/messages', '/api/messages/unread', '/api/inbox', '/api/inbox/count',
-    '/api/server-info', '/api/devices', '/api/push', '/api/ai', '/api/assistant', '/api/assistant/chats',
+    '/api/server-info', '/api/immich', '/api/settings/photos', '/api/photos', '/api/devices', '/api/push', '/api/ai', '/api/assistant', '/api/assistant/chats',
     '/api/assistant/memories', '/api/assistant/log', '/api/assistant/log/summary']) await parent.json(url);
   const feed = await parent.json('/api/me/feed');
   const feedPath = feed && Object.values(feed).find((v) => typeof v === 'string' && v.includes('/ics/'));
@@ -134,6 +134,8 @@ try {
   for (const url of ['/api/members', `/api/events?from=${today}&to=${later}`, '/api/chores', '/api/stars', '/api/rewards',
     '/api/lists', '/api/messages', '/api/assistant']) await kid.json(url);
   const kidInbox = await kid.call('GET', '/api/inbox');
+  const kidPhotos = await kid.call('GET', '/api/photos');
+  check(kidPhotos.status === 403, `GET /api/photos as a kid → ${kidPhotos.status} (expected 403)`);
   check(kidInbox.status === 403, `GET /api/inbox as a kid → ${kidInbox.status} (expected 403)`);
 } catch (err) {
   failures.push(String(err?.message ?? err));

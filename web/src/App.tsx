@@ -47,6 +47,7 @@ export function Root() {
 const TOPICS: Record<string, string[]> = {
   members: ['bootstrap'], settings: ['bootstrap', 'assistant'], events: ['events'], chores: ['chores'], stars: ['stars', 'ledger'], quest: ['stars'],
   rewards: ['rewards'], lists: ['lists'], messages: ['messages', 'board-unread'], inbox: ['inbox', 'inbox-count'], assistant: ['assistant-log'],
+  photos: ['photos', 'slideshow'],
   ...moduleTopics,
 };
 // Kids can open Lists by link even though it has no tab of its own.

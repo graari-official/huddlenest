@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CalendarPlus, Copy, KeyRound, LogOut, Palette, Plus, Settings as Cog, Trash2 } from 'lucide-react';
 import { EMOJI, type Member, type Theme, ago, api, getTheme, setTheme, useApp } from './lib';
 import { KioskSettings } from './Kiosk';
+import { ImmichSettings } from './Photos';
 import { ConnectDevices } from './Connect';
 import { AssistantSettings, KidsQuestions } from './Assistant';
 import { NotificationsSheet } from './Notifications';
@@ -179,6 +180,7 @@ export function Settings() {
       </form>
 
       <MailSettings />
+      <ImmichSettings />
 
       <SectionTitle>Devices</SectionTitle>
       <p className="mb-2 px-1 text-sm text-muted">Browsers a parent has signed in on. Kids can only use their PIN on these. Remove one to sign everyone out of it.</p>

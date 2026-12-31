@@ -13,6 +13,7 @@ Every release says whether it changes the database. After such an update, the on
 - **Week and Lists on the kitchen display:** see the next seven days, and add to or tick off any list. The home page also has a box for adding groceries.
 - **Kitchen display errors:** when a tap can't be saved, the display now says so.
 - **Facts on the kitchen display:** the day's science fact, history fact and word now take turns on the kitchen display too.
+- **Photos on the kitchen display:** connect your own [Immich](https://immich.app) server in Settings, pick an album, and its photos roll by, large, next to today's plan. See [Photos from Immich](docs/guide.md#photos-from-immich-optional).
 
 ## 1.0.0
 

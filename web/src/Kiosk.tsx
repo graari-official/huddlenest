@@ -7,6 +7,7 @@ import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, u
 import { timeRange } from './lib';
 import { KioskLearning } from './Learn';
 import { Emoji } from './Emoji';
+import { PhotoFrame, SlideshowSettings, useKioskPhotos } from './Photos';
 import { AddItem, ItemButton, KioskLists, KioskNav, KioskWeek, useKioskView, useLists, useTickItem } from './KioskViews';
 
 interface Msg { id: number; authorId: number | null; body: string; pinned: boolean }
@@ -93,6 +94,8 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
   const now = useClock(tz);
   const [leaving, setLeaving] = useState(false);
   const [view, show] = useKioskView();
+  const shown = useKioskPhotos();
+  const hasPhotos = shown.length > 0;
   const tomorrow = addDays(today, 1);
   const events = useEvents(today, addDays(today, 2));
   const chores = useChores(today);
@@ -116,6 +119,65 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
   const [hh, mm] = t.split(':');
   const h12 = +hh % 12 || 12;
 
+  const calendar = (
+    <section aria-label="Calendar">
+      <SectionTitle>Today</SectionTitle>
+      <div className="card p-2">
+        {todays.length ? (
+          <ul className="space-y-1">{todays.map((o) => <KioskEvent key={`${o.id}-${o.occDate}`} o={o} phase={o === nextId ? 'next' : phaseOf(o)} />)}</ul>
+        ) : <p className="px-3 py-6 text-center text-xl text-muted">{events.isLoading ? 'Loading…' : 'Nothing on today. Enjoy the day!'}</p>}
+      </div>
+      <SectionTitle>Tomorrow</SectionTitle>
+      <div className="card p-2">
+        {tomorrows.length ? (
+          <ul className="space-y-1">{tomorrows.map((o) => <KioskEvent key={`${o.id}-${o.occDate}`} o={o} phase="later" />)}</ul>
+        ) : <p className="px-3 py-4 text-center text-lg text-muted">Nothing planned yet.</p>}
+      </div>
+    </section>
+  );
+  const choreCards = (
+    <section aria-label="Chores">
+      <SectionTitle>Chores</SectionTitle>
+      <div className="space-y-3">
+        {kids.map((kid) => {
+          const mine = (chores.data ?? []).filter((c) => c.due && c.memberIds.includes(kid.id));
+          const left = mine.filter((c) => !c.doneBy.includes(kid.id)).length;
+          const s = stars.data?.kids.find((k) => k.memberId === kid.id);
+          return (
+            <div key={kid.id} className="card p-3">
+              <div className="flex items-center gap-3 px-1 pb-1">
+                <Avatar m={byId(kid.id)} size={48} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xl font-semibold">{kid.name}</div>
+                  {s && s.streak > 1 && <div className="tnum text-sm font-semibold text-muted"><Emoji e="🔥" size={14} /> {s.streak} day streak</div>}
+                </div>
+                {s && <span className="tnum text-2xl font-bold"><Emoji e="⭐" size={24} /> {s.balance}</span>}
+              </div>
+              {mine.length > 0 && left === 0 && <p className="rounded-xl bg-good/10 px-3 py-2 font-semibold text-good">All done. Great job!</p>}
+              <ChoreList kid={kid} chores={chores.data ?? []} date={today} canTick={canTick} />
+            </div>
+          );
+        })}
+        {!kids.length && <p className="card px-3 py-6 text-center text-lg text-muted">No kids yet.</p>}
+      </div>
+    </section>
+  );
+  const together = stars.data?.quest && <section><SectionTitle>Together</SectionTitle><QuestBar q={stars.data.quest} /></section>;
+  const pinned = notes.length > 0 && (
+    <section>
+      <SectionTitle>Pinned</SectionTitle>
+      <div className="space-y-2">
+        {notes.map((n) => (
+          <div key={n.id} className="flex gap-2 rounded-xl bg-note p-4 text-lg">
+            <Pin size={18} className="mt-1 shrink-0 text-muted" />
+            <span className="min-w-0 whitespace-pre-wrap">{n.body}<span className="block text-sm font-medium text-muted">{byId(n.authorId)?.name}</span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const groceries = <Groceries onAll={() => show('lists')} />;
+
   return (
     <div className="min-h-dvh bg-bg text-ink" style={{ padding: 'max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left))' }}>
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -137,67 +199,26 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
 
       {view === 'week' && <KioskWeek />}
       {view === 'lists' && <KioskLists />}
-      <main hidden={view !== 'home'} className="mt-4 grid gap-x-6 lg:grid-cols-3">
-        <section aria-label="Calendar">
-          <SectionTitle>Today</SectionTitle>
-          <div className="card p-2">
-            {todays.length ? (
-              <ul className="space-y-1">{todays.map((o) => <KioskEvent key={`${o.id}-${o.occDate}`} o={o} phase={o === nextId ? 'next' : phaseOf(o)} />)}</ul>
-            ) : <p className="px-3 py-6 text-center text-xl text-muted">{events.isLoading ? 'Loading…' : 'Nothing on today. Enjoy the day!'}</p>}
+      {hasPhotos ? (
+        // Facts and photos on top, the photos two columns wide. Groceries come right under them, within reach.
+        // On a narrow screen it is all one column, photos first.
+        <main hidden={view !== 'home'} className="mt-4 grid gap-x-6 lg:grid-cols-3">
+          <div className="min-w-0"><KioskLearning />{calendar}{pinned}</div>
+          <div className="min-w-0 max-lg:contents lg:col-span-2">
+            <PhotoFrame shown={shown} className="max-lg:order-first" />
+            <div className="grid items-start gap-x-6 lg:grid-cols-2">
+              <div className="min-w-0">{groceries}{together}</div>
+              {choreCards}
+            </div>
           </div>
-          <SectionTitle>Tomorrow</SectionTitle>
-          <div className="card p-2">
-            {tomorrows.length ? (
-              <ul className="space-y-1">{tomorrows.map((o) => <KioskEvent key={`${o.id}-${o.occDate}`} o={o} phase="later" />)}</ul>
-            ) : <p className="px-3 py-4 text-center text-lg text-muted">Nothing planned yet.</p>}
-          </div>
-          <KioskLearning />
-        </section>
-
-        <section aria-label="Chores">
-          <SectionTitle>Chores</SectionTitle>
-          <div className="space-y-3">
-            {kids.map((kid) => {
-              const mine = (chores.data ?? []).filter((c) => c.due && c.memberIds.includes(kid.id));
-              const left = mine.filter((c) => !c.doneBy.includes(kid.id)).length;
-              const s = stars.data?.kids.find((k) => k.memberId === kid.id);
-              return (
-                <div key={kid.id} className="card p-3">
-                  <div className="flex items-center gap-3 px-1 pb-1">
-                    <Avatar m={byId(kid.id)} size={48} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-xl font-semibold">{kid.name}</div>
-                      {s && s.streak > 1 && <div className="tnum text-sm font-semibold text-muted"><Emoji e="🔥" size={14} /> {s.streak} day streak</div>}
-                    </div>
-                    {s && <span className="tnum text-2xl font-bold"><Emoji e="⭐" size={24} /> {s.balance}</span>}
-                  </div>
-                  {mine.length > 0 && left === 0 && <p className="rounded-xl bg-good/10 px-3 py-2 font-semibold text-good">All done. Great job!</p>}
-                  <ChoreList kid={kid} chores={chores.data ?? []} date={today} canTick={canTick} />
-                </div>
-              );
-            })}
-            {!kids.length && <p className="card px-3 py-6 text-center text-lg text-muted">No kids yet.</p>}
-          </div>
-        </section>
-
-        <div>
-          {stars.data?.quest && <section><SectionTitle>Together</SectionTitle><QuestBar q={stars.data.quest} /></section>}
-          {notes.length > 0 && (
-            <section>
-              <SectionTitle>Pinned</SectionTitle>
-              <div className="space-y-2">
-                {notes.map((n) => (
-                  <div key={n.id} className="flex gap-2 rounded-xl bg-note p-4 text-lg">
-                    <Pin size={18} className="mt-1 shrink-0 text-muted" />
-                    <span className="min-w-0 whitespace-pre-wrap">{n.body}<span className="block text-sm font-medium text-muted">{byId(n.authorId)?.name}</span></span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-          <Groceries onAll={() => show('lists')} />
-        </div>
-      </main>
+        </main>
+      ) : (
+        <main hidden={view !== 'home'} className="mt-4 grid gap-x-6 lg:grid-cols-3">
+          <div className="min-w-0">{calendar}<KioskLearning /></div>
+          {choreCards}
+          <div className="min-w-0">{together}{pinned}{groceries}</div>
+        </main>
+      )}
 
       {leaving && (
         <Sheet title="Leave kitchen display?" onClose={() => setLeaving(false)}
@@ -233,8 +254,9 @@ export function KioskSettings() {
   return <>
     <SectionTitle>Kitchen display</SectionTitle>
     <div className="card space-y-3 p-4">
-      <p className="text-sm text-muted">Turns this device into a shared, always-on family screen. Nobody is signed in on it. It can show the calendar, chores, lists and pinned notes, but it cannot change the calendar, spend stars or open settings.</p>
+      <p className="text-sm text-muted">Turns this device into a shared, always-on family screen. Nobody is signed in on it. It can show the calendar, chores, lists, pinned notes and photos you choose, but it cannot change the calendar, spend stars or open settings.</p>
       <Toggle label="Let kids tick chores on the kitchen display" on={settings.data.kioskTick} onChange={(v) => void setTick(v)} />
+      <SlideshowSettings />
       <ErrorNote error={error} />
       <Btn kind="primary" busy={busy} onClick={start}><Monitor size={18} /> Use this device as the kitchen display</Btn>
     </div>

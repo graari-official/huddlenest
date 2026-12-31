@@ -79,6 +79,7 @@ export const KIOSK = { id: 0, name: 'Kitchen', role: 'kiosk' as const, color: 't
 // Everything the kitchen display is allowed to call. Anything not listed is refused.
 const KIOSK_MAY = [
   /^GET \/api\/(stream|members|events|chores|stars|lists|messages|settings)$/,
+  /^GET \/api\/photos(\/[0-9a-fA-F-]{36})?$/,
   /^POST \/api\/chores\/\d+\/done$/,
   /^POST \/api\/lists\/\d+\/items$/,
   /^PATCH \/api\/items\/\d+$/,

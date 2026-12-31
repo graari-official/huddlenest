@@ -5,6 +5,7 @@ Setting up phones and tablets, the local AI, email, backups and upgrades. New he
 - [Reaching it from phones](#reaching-it-from-phones)
 - [Phone and tablet apps](#phone-and-tablet-apps)
 - [Kitchen display](#kitchen-display)
+- [Photos from Immich](#photos-from-immich-optional)
 - [Notifications](#notifications)
 - [Local AI](#local-ai)
 - [Assistant](#assistant) and [web search](#web-search-optional)
@@ -46,7 +47,7 @@ Install app (Android/Chrome/Edge). That is the supported way to use it day to da
 ## Kitchen display
 
 More → Set up a device → "Use this device as the kitchen display" turns a tablet into a shared, always-on
-family screen (clock, today, chores, quest, pinned notes, groceries). It runs a restricted session that belongs to
+family screen (clock, today, chores, quest, pinned notes, groceries). It can also show [photos from Immich](#photos-from-immich-optional). It runs a restricted session that belongs to
 nobody: it can read the board, tick today's chores (can be switched off) and tick/add list items. Everything else
 is refused by the server. "Exit" returns to the sign-in screen. The day's science fact, history fact and word from the kids' Today page take turns here, a minute each; tap the arrow for the next one.
 
@@ -58,6 +59,29 @@ Three buttons at the top switch pages:
   lists stays with parents in the app.
 
 After two minutes without a touch the display goes back to Home.
+
+## Photos from Immich (optional)
+
+If your family keeps its photos in [Immich](https://immich.app), the kitchen display can show them, one after another,
+next to today's plan.
+
+1. In Immich, open Account Settings → API Keys and make a key with only these permissions: `album.read`, `asset.read` and
+   `asset.view`. With those, Huddlenest can look at photos but never change or delete one.
+2. In Huddlenest, open More → Settings → Photos from Immich, enter Immich's address (for example
+   `http://192.168.1.20:2283`) and the key, and press **Save and test**. If Immich runs on the same computer, still use its
+   home network address: inside Docker, `localhost` means Huddlenest itself. A Tailscale address works too, by full
+   name (`http://photos.example.ts.net:2283`, or `https://` if you use Tailscale Serve for Immich) or by number
+   (`http://100.x.y.z:2283`), as long as the computer that runs Huddlenest is
+   on your tailnet. Only that computer needs to reach Immich: the tablet gets its pictures from Huddlenest.
+3. Open More → Set up a device, switch on **Show rolling photos from Immich**, and choose an album, your favourites or all
+   photos, and how often the photo changes.
+
+- **Who sees them:** anyone who walks past the screen, so an album made for this is the safest choice. Videos and archived,
+  hidden or locked photos are never shown. Apart from the picture, the display only gets the month it was taken.
+- **Shared albums:** with Immich 3.2 or newer, photos that other people added to the album are shown too. Older versions
+  only offer those of the person whose key it is, and of their partners. Immich 2.0 is the oldest version this is made for.
+- **When Immich is off,** the last photo stays up and the rest of the screen works as usual. The random choice is renewed
+  every half hour.
 
 ## Notifications
 
