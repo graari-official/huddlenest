@@ -244,7 +244,8 @@ export function choreWhen(message: string, r: { frequency?: unknown; days?: unkn
   const saidOnce = !cue && /\b(one[- ]?(time|off)|just (this )?once)\b(?!\s+(a|an|per|each|every)\b)/i.test(message);
   let freq: ChoreFreq = saidOnce || r.frequency === 'once' ? 'once' : r.frequency === 'weekly' ? 'weekly' : 'daily';
   let days = Array.isArray(r.days) ? [...new Set<number>(r.days.map((x) => DAYS.indexOf(x)).filter((i) => i >= 0))].sort() : [];
-  if (cue && freq === 'once') {
+  // "every Tuesday" is a chore on Tuesdays (daily, some days); a weekly chore has no day and would lose it.
+  if (cue && (freq === 'once' || (cue.byday.length && (freq === 'weekly' || !days.length)))) {
     freq = cue.byday.length || cue.freq === 'daily' ? 'daily' : 'weekly';
     days = cue.byday;
   }

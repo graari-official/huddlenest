@@ -250,6 +250,8 @@ test('assistant: a drafted chore is one-time, daily or weekly as the words say',
   assert.deepEqual(at('One-time chore for Ben: wash the car', { frequency: 'daily', days: [], date: '' }), ['once', null, now]);
   assert.deepEqual(at('water plants one time a week', { frequency: 'weekly', days: [], date: '' }), ['weekly', null, null]);
   assert.deepEqual(at('Bins out every Tuesday', { frequency: 'once', days: [], date: sat }), ['daily', [1], null]);
+  for (const frequency of ['weekly', 'daily']) assert.deepEqual(at('Bins out every Tuesday', { frequency, days: [], date: '' }), ['daily', [1], null]);
+  assert.deepEqual(at('Make your bed every day except Monday', { frequency: 'daily', days: ['Tue', 'Wed'], date: '' }), ['daily', [1, 2], null]); // the model's own days are kept
   assert.deepEqual(at('Tidy room every week', { frequency: 'once', days: [], date: sat }), ['weekly', null, null]);
 });
 

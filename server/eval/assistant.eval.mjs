@@ -127,7 +127,7 @@ const results = [
   await ask(mom, 'One-time chore for Ben on Saturday: wash the car, 5 stars', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${nextDay(5)}"`) && o.includes('"points":5') && o.includes('"memberIds":[3]')),
   await ask(mom, 'Set up a chore for Ava to clean out her backpack tomorrow', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${addDays(today(), 1)}"`) && o.includes('"memberIds":[2]')),
   await ask(mom, 'Add a chore just this once for both kids: sort the toy box', (i, s, o) => i === 'chore' && o.includes('"freq":"once"') && o.includes(`"dueOn":"${today()}"`) && o.includes('"memberIds":[2,3]')),
-  await ask(mom, 'New chore for Ben: take the bins out every Tuesday', (i, s, o) => i === 'chore' && !o.includes('"freq":"once"') && o.includes('"dueOn":null')),
+  await ask(mom, 'New chore for Ben: take the bins out every Tuesday', (i, s, o) => i === 'chore' && o.includes('"freq":"daily"') && o.includes('"days":[1]') && o.includes('"dueOn":null')),
   await ask(mom, 'Set up a weekly chore for Ava: tidy her room', (i, s, o) => i === 'chore' && o.includes('"freq":"weekly"')),
   await ask(mom, 'New chore for Ava: water the plants, 2 stars', (i, s, o) => i === 'chore' && o.includes('"freq":"daily"')),
   await ask(mom, 'Piano lesson every Tuesday at 5:30pm for Ben', (i, s, o) => i === 'event' && o.includes('"freq":"weekly"') && o.includes('"byday":[1]') && o.includes('17:30')),
