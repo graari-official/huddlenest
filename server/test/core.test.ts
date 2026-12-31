@@ -666,7 +666,23 @@ test('kitchen display: a restricted session that can read the board and tick cho
   const { setMeta } = await import('../db.ts');
   const chore = get<any>(`SELECT id FROM chores WHERE title='Tidy room'`)!.id;
   const list = get<any>('SELECT id FROM lists LIMIT 1')!.id;
-  assert.equal((await kidA.call('POST', '/api/kiosk/start')).status, 403);
+  // Anyone can start it, and a kid gets the same display: nobody's sign-in, with no way back to the kid's own.
+  const kidTablet = new Client();
+  assert.equal((await kidTablet.call('POST', '/api/kiosk/start')).status, 401);
+  kidTablet.jar.set('fh_device', mom.jar.get('fh_device')!);
+  assert.equal((await kidTablet.call('POST', '/api/login', { memberId: kidId, secret: '1234' })).status, 200);
+  const kidSession = kidTablet.jar.get('fh_session')!;
+  assert.equal((await kidTablet.call('POST', '/api/kiosk/start')).status, 200);
+  const kidBoot = (await kidTablet.call('GET', '/api/bootstrap')).json;
+  assert.deepEqual([kidBoot.me.role, kidBoot.me.id, kidBoot.me.name], ['kiosk', 0, 'Kitchen']);
+  assert.ok(kidBoot.members.every((m: any) => m.aliases === undefined && m.school === undefined));
+  for (const [mth, u, b] of [['GET', '/api/me/feed'], ['POST', '/api/messages', { body: 'hi' }], ['PUT', '/api/settings/kiosk', { kioskTick: true }], ['GET', '/api/settings/photos'], ['POST', '/api/kiosk/start']] as const) {
+    assert.equal((await kidTablet.call(mth, u, b)).status, 403, `${mth} ${u}`);
+  }
+  const old = new Client();
+  old.jar.set('fh_session', kidSession);
+  assert.equal((await old.call('GET', '/api/members')).status, 401);
+  assert.equal((await kidTablet.call('POST', '/api/logout')).status, 200);
   const tablet = mom; // the parent's browser becomes the display
   assert.equal((await tablet.call('POST', '/api/kiosk/start')).status, 200);
   const boot = (await tablet.call('GET', '/api/bootstrap')).json;

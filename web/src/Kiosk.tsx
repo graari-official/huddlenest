@@ -261,24 +261,41 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
   );
 }
 
+/** Asks first, then signs this person out here and turns the device into the kitchen display. Anyone may. */
+export function StartKiosk({ onClose }: { onClose: () => void }) {
+  const { me } = useApp();
+  const { busy, error, run } = useBusy();
+  const start = () => run(async () => {
+    await api('POST', '/kiosk/start');
+    location.assign('/');
+  });
+  return (
+    <Sheet title="Switch to kitchen display?" onClose={onClose}
+      footer={<>
+        <Btn kind="primary" className="flex-1" busy={busy} onClick={start}>Switch</Btn>
+        <Btn className="flex-1" disabled={busy} onClick={onClose}>Cancel</Btn>
+      </>}>
+      <div className="space-y-3 text-muted">
+        <p>This device becomes the shared family screen, and you are signed out on it. Your notifications stop here too.</p>
+        <p>To come back, tap Exit on the display and sign in with your {me.role === 'kid' ? 'PIN' : 'password'}.</p>
+        <ErrorNote error={error} />
+      </div>
+    </Sheet>
+  );
+}
+
 export function KioskSettings() {
   const qc = useQueryClient();
   const { toast } = useApp();
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<{ familyName: string; timezone: string; kioskTick: boolean }>('GET', '/settings') });
-  const { busy, error, run } = useBusy();
+  const { error, run } = useBusy();
+  const [starting, setStarting] = useState(false);
   if (!settings.data) return null;
   const setTick = (kioskTick: boolean) => run(async () => {
     await api('PUT', '/settings/kiosk', { kioskTick });
     await qc.invalidateQueries({ queryKey: ['settings'] });
     toast('Saved');
   });
-  const start = () => {
-    if (!window.confirm('You will be signed out on this device and it will become the kitchen display. Continue?')) return;
-    void run(async () => {
-      await api('POST', '/kiosk/start');
-      location.assign('/');
-    });
-  };
   return <>
     <SectionTitle>Kitchen display</SectionTitle>
     <div className="card space-y-3 p-4">
@@ -286,7 +303,8 @@ export function KioskSettings() {
       <Toggle label="Let kids tick chores on the kitchen display" on={settings.data.kioskTick} onChange={(v) => void setTick(v)} />
       <SlideshowSettings />
       <ErrorNote error={error} />
-      <Btn kind="primary" busy={busy} onClick={start}><Monitor size={18} /> Use this device as the kitchen display</Btn>
+      <Btn kind="primary" onClick={() => setStarting(true)}><Monitor size={18} /> Use this device as the kitchen display</Btn>
     </div>
+    {starting && <StartKiosk onClose={() => setStarting(false)} />}
   </>;
 }

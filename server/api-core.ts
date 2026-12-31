@@ -227,8 +227,9 @@ core.put('/server-info', requireParent, async (c) => {
   setMeta('server.https_url', b.httpsUrl);
   return c.json(serverInfo());
 });
-// Turns this browser into the shared kitchen display: the parent is signed out and a restricted session starts.
-core.post('/kiosk/start', requireParent, (c) => {
+// Turns this browser into the shared kitchen display: the person is signed out and a restricted session starts.
+// Anyone in the family may, kids too. What the display can do is the same whoever started it (KIOSK_MAY in auth.ts).
+core.post('/kiosk/start', (c) => {
   const me = c.get('member');
   const deviceId = c.get('deviceId');
   endSession(c);

@@ -32,7 +32,8 @@ Fixes go into a new [release](https://github.com/graari-official/huddlenest/rele
   shows nothing about who is in the family and can't lock a parent out of the family's own devices.
 - **First account:** needs the setup code from the server; the login form can never create accounts.
 - **Roles are enforced on the server:** kids can tick their own chores, ask for rewards, use lists and
-  the board. Only parents change the calendar, chores, rewards, members or settings.
+  the board. Anyone can switch a device to the kitchen display, which signs them out and can tick any child's chores for
+  today unless a parent turns that off. Only parents change the calendar, chores, rewards, members or settings.
 - **Stars** are an append-only ledger; balances can't go negative and every change has a reason.
 - **The assistant** only drafts; every change goes through the same permission checks as a tap in the app. Text from
   emails and web results is treated as data, and nothing drafted from it is added without a person.
@@ -40,7 +41,8 @@ Fixes go into a new [release](https://github.com/graari-official/huddlenest/rele
   In Docker the server refuses to start without an `APP_SECRET`.
 - **Photos from Immich** (optional): the API key is encrypted the same way, needs read-only permissions and is only ever sent
   to the address a parent typed. Browsers never get the key or the address. The kitchen display can fetch only the photos
-  picked for its slideshow, without places, names or file names; kids' sign-ins can't fetch any.
+  picked for its slideshow, without places, names or file names. Kids' own sign-ins can't fetch any, but a child who switches a device to the
+  kitchen display sees the slideshow there.
 - **Web search** only ever sends a short phrase the local AI wrote. If the AI writes none, nothing is searched.
 - **Kids and the AI:** every question a child asks, and anything the AI writes down from their voice typing, is in
   the parents' log.
