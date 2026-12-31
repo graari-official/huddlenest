@@ -49,7 +49,16 @@ Install app (Android/Chrome/Edge). That is the supported way to use it day to da
 More → Set up a device → "Use this device as the kitchen display" turns a tablet into a shared, always-on
 family screen (clock, today, chores, quest, pinned notes, groceries). It can also show [photos from Immich](#photos-from-immich-optional). It runs a restricted session that belongs to
 nobody: it can read the board, tick today's chores (can be switched off) and tick/add list items. Everything else
-is refused by the server. "Exit" returns to the sign-in screen.
+is refused by the server. "Exit" returns to the sign-in screen. The day's science fact, history fact and word from the kids' Today page take turns here, a minute each; tap the arrow for the next one.
+
+Three buttons at the top switch pages:
+
+- **Home:** today and tomorrow, chores, the quest, pinned notes and your first list, with a box to add to it.
+- **Week:** the next seven days, starting today. The arrows show earlier and later weeks.
+- **Lists:** every list. Add items, tick them off, or tap a ticked one to put it back. Making, renaming and deleting
+  lists stays with parents in the app.
+
+After two minutes without a touch the display goes back to Home.
 
 ## Photos from Immich (optional)
 
@@ -190,7 +199,7 @@ words; a person confirms every draft, and the normal permission checks apply (a 
 Inbox). It knows the calendar for the next 60 days, chores, stars and lists (kids only see their own
 chores and stars), and keeps long-term memories per person and for the family.
 
-A parent can give it a name in More → AI management, for example Sunny. The Ask page then says "Ask Sunny", it uses
+A parent can give it a name in More → AI management, for example Sunny. The menu then says "Sunny" instead of "Ask", and it uses
 the name when someone asks who it is, and people can start with "Hey Sunny, …". The name can't be one a family member
 already uses. Leave it empty to go back to no name.
 

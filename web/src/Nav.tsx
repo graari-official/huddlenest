@@ -1,5 +1,5 @@
 // Navigation model. One rule: the first three places are the same for everyone (Today, Board, Ask);
-// the last two are yours. Kids get Calendar (or a module's game, or Games when there are several to choose from: Calendar is then reached from Today) and Stars; parents get Plan (Calendar + module pages such as Travel) and More (Stars, Lists, AI management, Set up a device, Settings).
+// Ask goes by the assistant's name once a parent has given it one. The last two are yours. Kids get Calendar (or a module's game, or Games when there are several to choose from: Calendar is then reached from Today) and Stars; parents get Plan (Calendar + module pages such as Travel) and More (Stars, Lists, AI management, Set up a device, Settings).
 // The top bar only holds things about you: the Inbox (parents) and your avatar.
 import type { ComponentType, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
@@ -53,11 +53,11 @@ export function usePlanMemory(tab: string) {
 }
 
 /** The five tabs in the phone's bottom bar. */
-export function bottomItems(isParent: boolean, boardUnread: number, lastPlan: string): NavItem[] {
+export function bottomItems(isParent: boolean, boardUnread: number, lastPlan: string, assistantName = ''): NavItem[] {
   const shared: NavItem[] = [
     { id: 'today', label: 'Today', icon: Home, href: '#/today', active: ['today'] },
     { id: 'board', label: 'Board', icon: MessageCircle, href: '#/board', active: ['board'], badge: boardUnread },
-    { id: 'ask', label: 'Ask', icon: Lightbulb, href: '#/ask', active: ['ask'], center: true },
+    { id: 'ask', label: assistantName || 'Ask', icon: Lightbulb, href: '#/ask', active: ['ask'], center: true },
   ];
   return isParent
     ? [...shared,
@@ -76,9 +76,9 @@ function kidsFourth(): NavItem {
 }
 
 /** The desktop side menu: the same places, with parents' More items listed directly since there is room. */
-export function sideGroups(isParent: boolean, boardUnread: number, inboxCount: number, kidsNew = 0): NavItem[][] {
+export function sideGroups(isParent: boolean, boardUnread: number, inboxCount: number, kidsNew = 0, assistantName = ''): NavItem[][] {
   const one = (id: string, label: string, icon: Icon, badge?: number): NavItem => ({ id, label, icon, href: `#/${id}`, active: [id], badge });
-  const main = [one('today', 'Today', Home), one('board', 'Board', MessageCircle, boardUnread), one('ask', 'Ask', Lightbulb)];
+  const main = [one('today', 'Today', Home), one('board', 'Board', MessageCircle, boardUnread), one('ask', assistantName || 'Ask', Lightbulb)];
   if (!isParent) return [[...main, kidsFourth(), one('stars', 'Stars', Star)]];
   const games: NavItem[] = hasGameChooser(true)
     ? [{ ...one(GAMES, 'Games', Gamepad2), active: PLAY }]
@@ -107,7 +107,7 @@ export function BottomBar({ items, tab }: { items: NavItem[]; tab: string }) {
           const label = t.badge ? `${t.label}, ${t.badge} new` : t.label;
           return (
             <a key={t.id} href={t.href} aria-current={on ? 'page' : undefined} aria-label={label}
-              className={cx('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition', on ? 'text-ink' : 'text-muted')}>
+              className={cx('flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition', on ? 'text-ink' : 'text-muted')}>
               {t.center ? (
                 <span className={cx('grid size-8 place-items-center rounded-full transition', on ? 'bg-primary text-on-primary' : 'bg-accent text-on-accent')}>
                   <t.icon size={18} strokeWidth={2} />
@@ -118,7 +118,7 @@ export function BottomBar({ items, tab }: { items: NavItem[]; tab: string }) {
                   <Badge n={t.badge ?? 0} className="absolute top-0 left-3.5" />
                 </span>
               )}
-              {t.label}
+              <span className="max-w-full truncate px-0.5">{t.label}</span>
             </a>
           );
         })}
@@ -137,7 +137,7 @@ export function SideMenu({ groups, tab }: { groups: NavItem[][]; tab: string }) 
             return (
               <a key={t.id} href={t.href} aria-current={on ? 'page' : undefined}
                 className={cx('mb-0.5 flex min-h-10 items-center gap-3 rounded-[10px] px-3 font-medium transition', on ? 'bg-sunk text-ink' : 'text-muted hover:bg-sunk hover:text-ink')}>
-                <t.icon size={18} strokeWidth={1.75} className={t.center ? 'text-accent' : undefined} />{t.label}
+                <t.icon size={18} strokeWidth={1.75} className={cx('shrink-0', t.center && 'text-accent')} /><span className="min-w-0 truncate">{t.label}</span>
                 <Badge n={t.badge ?? 0} className="ml-auto" />
               </a>
             );

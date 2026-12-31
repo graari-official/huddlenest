@@ -8,6 +8,8 @@ import { sendReminders } from './push.ts';
 
 const backupDir = process.env.BACKUP_DIR || path.resolve('backups');
 const KEEP = 21;
+// Only files this job made (hub-2026-01-31-0300.db). Copies a person put here, such as hub-pre-update.db, are theirs.
+const NIGHTLY = /^hub-\d{4}-\d{2}-\d{2}-\d{4}\.db$/;
 
 export function backupNow(): string {
   fs.mkdirSync(backupDir, { recursive: true });
@@ -15,7 +17,7 @@ export function backupNow(): string {
   const file = path.join(backupDir, `hub-${date}-${time.replace(':', '')}.db`);
   fs.rmSync(file, { force: true });
   db.exec(`VACUUM INTO '${file.replaceAll("'", "''")}'`);
-  const old = fs.readdirSync(backupDir).filter((f) => /^hub-.*\.db$/.test(f)).sort().slice(0, -KEEP);
+  const old = fs.readdirSync(backupDir).filter((f) => NIGHTLY.test(f)).sort().slice(0, -KEEP);
   for (const f of old) fs.rmSync(path.join(backupDir, f), { force: true });
   setMeta('backup.last', date);
   return file;

@@ -18,7 +18,7 @@ import { BackToGames, BackToMore, Badge, BottomBar, GAMES, GamesPage, MorePage, 
 import { Avatar, Btn, confetti, cx } from './ui';
 import { Emoji } from './Emoji';
 
-interface Boot { needsSetup: boolean; paired: boolean; familyName: string | null; members: Member[]; me: Member | null; timezone: string; kioskTick?: boolean }
+interface Boot { needsSetup: boolean; paired: boolean; familyName: string | null; members: Member[]; me: Member | null; timezone: string; kioskTick?: boolean; assistantName?: string }
 
 export function Root() {
   const qc = useQueryClient();
@@ -110,7 +110,12 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
   const view = (isParent ? PARENT_PAGES : KID_PAGES).includes(tab) || (chooser && tab === GAMES) ? tab : 'today';
   const lastPlan = usePlanMemory(view);
   useEffect(() => { if (me.role !== 'kiosk') void syncPush(); }, [me.id, me.role]);
-  if (me.role === 'kiosk') return <App.Provider value={ctx}><Kiosk canTick={boot.kioskTick !== false} /></App.Provider>;
+  const toastBar = toast && (
+    <div key={toast.id} role="status" className="pointer-events-none fixed inset-x-0 top-4 z-[70] flex justify-center px-4">
+      <div className={cx('rise rounded-full px-4 py-2.5 text-sm font-medium shadow-float', toast.kind === 'error' ? 'bg-bad text-white' : 'bg-ink text-bg')}>{toast.msg}</div>
+    </div>
+  );
+  if (me.role === 'kiosk') return <App.Provider value={ctx}><Kiosk canTick={boot.kioskTick !== false} />{toastBar}</App.Provider>;
   const inboxN = inbox.data?.n ?? 0;
   // Kids have no Plan pages or More; parents reach Stars, Lists and Settings through More (with a way back on phones).
   const ModulePage = planPages.find((p) => p.id === view)?.component;
@@ -137,7 +142,7 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
       {/* Desktop / tablet: side rail */}
       <nav className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-bg p-3 md:flex" aria-label="Main">
         <div className="mb-5 flex items-center gap-2.5 px-2 pt-2"><img src="/icon-line.svg" alt="" className="size-8 rounded-lg" /><span className="truncate font-semibold tracking-tight">{ctx.familyName}</span></div>
-        <SideMenu groups={sideGroups(isParent, boardUnread, inboxN, kidsNew)} tab={view} />
+        <SideMenu groups={sideGroups(isParent, boardUnread, inboxN, kidsNew, boot.assistantName)} tab={view} />
         <button onClick={() => setMeOpen(true)} className="mt-auto flex items-center gap-3 rounded-xl p-2 text-left hover:bg-sunk">
           <Avatar m={me} size={40} /><span className="min-w-0"><span className="block truncate font-semibold">{me.name}</span><span className="text-xs font-medium text-muted">Switch person</span></span>
         </button>
@@ -158,13 +163,9 @@ function Shell({ boot, me, onSignedOut }: { boot: Boot; me: Member; onSignedOut:
       <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 md:ml-60 md:px-8 md:pt-8 md:pb-12">{page}</main>
 
       {/* Phone: bottom tabs */}
-      <BottomBar items={bottomItems(isParent, boardUnread, lastPlan)} tab={view} />
+      <BottomBar items={bottomItems(isParent, boardUnread, lastPlan, boot.assistantName)} tab={view} />
 
-      {toast && (
-        <div key={toast.id} role="status" className="pointer-events-none fixed inset-x-0 top-4 z-[70] flex justify-center px-4">
-          <div className={cx('rise rounded-full px-4 py-2.5 text-sm font-medium shadow-float', toast.kind === 'error' ? 'bg-bad text-white' : 'bg-ink text-bg')}>{toast.msg}</div>
-        </div>
-      )}
+      {toastBar}
       {meOpen && <MeSheet onClose={() => setMeOpen(false)} />}
     </App.Provider>
   );

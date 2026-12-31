@@ -34,7 +34,7 @@ anyone, no ads, no tracking, and no company that holds your family's data.
   </tr>
 </table>
 
-Any spare tablet becomes the **kitchen display**: today's plan, chores to tick, the shopping list and the family quest.
+Any spare tablet becomes the **kitchen display**: today's plan, the week ahead, chores to tick, lists to add to and the family quest.
 It runs as a restricted screen that belongs to nobody, so a visitor can't open your inbox or settings from it.
 
 <p align="center"><img src="docs/images/kitchen.png" width="720" alt="Kitchen tablet showing today's events, each child's chores, the family quest and the shopping list"></p>
