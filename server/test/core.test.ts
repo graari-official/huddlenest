@@ -467,6 +467,24 @@ test('mail password is stored encrypted; backups produce a readable file', async
   assert.ok(fs.statSync(backupNow()).size > 4096);
 });
 
+test("nightly backups: the last 21 are kept; a family's own copies in the folder are neither counted nor deleted", async () => {
+  const { backupNow } = await import('../jobs.ts');
+  const dir = process.env.BACKUP_DIR!;
+  fs.mkdirSync(dir, { recursive: true });
+  const put = (f: string) => fs.writeFileSync(`${dir}/${f}`, 'x');
+  const own = [...Array.from({ length: 25 }, (_, i) => `hub-pre-change-${i}.db`), 'hub-2020-01-01-before-move.db'];
+  const nightly = Array.from({ length: 25 }, (_, i) => `hub-2020-02-${String(i + 1).padStart(2, '0')}-0300.db`);
+  [...own, ...nightly].forEach(put);
+  const latest = backupNow();
+  const left = fs.readdirSync(dir);
+  for (const f of own) assert.ok(left.includes(f), f);
+  const dated = left.filter((f) => /^hub-\d{4}-\d\d-\d\d-\d{4}\.db$/.test(f)).sort();
+  assert.equal(dated.length, 21);
+  assert.ok(latest.endsWith(dated.at(-1)!));
+  assert.ok(!dated.includes(nightly[0]) && dated.includes(nightly[24])); // the oldest go first
+  for (const f of [...own, ...nightly]) fs.rmSync(`${dir}/${f}`, { force: true });
+});
+
 test("assistant: kids can be switched off; a kid's event request lands in the parents' inbox, not the calendar", async () => {
   const ev = { title: 'Soccer game', date: addDays(today(), 3), startTime: '10:00', memberIds: [kidId], freq: 'weekly', byday: [5] };
   const before = get<any>('SELECT COUNT(*) AS n FROM events')!.n;
