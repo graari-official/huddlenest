@@ -22,7 +22,8 @@ Self-hosted family planner, **open source (public repo)**. See README.md for lay
 - Releases: families install tagged releases, not `main`. Follow docs/releasing.md; add a line under Unreleased in
   `CHANGELOG.md` for anything a family would notice. `scripts/check-release.mjs` (in CI) keeps the version numbers the same.
 - Rules that must hold: every write is permission-checked on the server by role; stars only change through
-  the ledger; no external network calls from the app except the configured IMAP host, the local AI and
+  the ledger; no external network calls from the app except the configured IMAP host, the local AI, the family's own
+  Immich server (`server/immich.ts`: read-only, only the address a parent typed) and
   (parents only, opt-in) the SearXNG container at `SEARCH_URL` (`server/search.ts`: search words only, never fetch result pages);
   no CDN assets (CSP is `self` only).
 - Navigation lives in `web/src/Nav.tsx`. Rule: the first three tabs (Today, Board, Ask) are the same for everyone; the last two are per role (kids: Calendar, Stars — with a games module installed, its game replaces Calendar (with several games, a Games chooser at `#/all-games` does), which kids reach from Today's "Coming up"; parents: Plan = Calendar + module pages such as Travel, More = Stars, Lists, AI management, Set up a device, Settings). The top bar holds only the Inbox (parents) and the avatar. Addresses a person cannot use resolve to Today.

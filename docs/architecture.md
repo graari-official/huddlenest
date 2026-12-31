@@ -19,6 +19,7 @@ flowchart LR
     db[("data/hub.db<br/>one SQLite file")]
     backups[("backups/<br/>nightly copies")]
     ollama["Ollama<br/>optional local AI, port 11434"]
+    immich["Immich<br/>optional, the family's own photo server"]
   end
 
   subgraph outside["Outside the house (each optional, off by default)"]
@@ -31,6 +32,7 @@ flowchart LR
   api --> db
   api --> backups
   api -- "questions, emails, voice clips" --> ollama
+  api -- "pictures for the kitchen display, read-only" --> immich
   api -- "a short search phrase" --> searx
   searx --> engines
   api -- "fetch one folder" --> imap
@@ -57,7 +59,7 @@ optional parts (local AI, search, email, notifications) nothing leaves the compu
 | `main.ts` | Start-up: time zone, the `APP_SECRET` check, the first-run setup code, background jobs, then listening. |
 | `app.ts` | Security headers, the home-address check, the CSRF header check, the request size limit, mounting every API, static files. |
 | `auth.ts` | Device pairing, sessions, the kitchen display's allow-list, sign-in lockouts, the setup code. |
-| `secrets.ts` | scrypt hashing for passwords and PINs; AES-256-GCM for the mailbox password and push keys. |
+| `secrets.ts` | scrypt hashing for passwords and PINs; AES-256-GCM for the mailbox password, the Immich key and push keys. |
 | `api-core.ts` | Setup, sign-in, members, settings, devices, the live-update stream, calendar feed links. |
 | `api-calendar.ts`, `recur.ts`, `ics.ts` | Events, repeats, and the read-only feed for phone calendar apps. |
 | `api-stars.ts` | Chores, the stars ledger, rewards and the family quest. |
@@ -67,6 +69,7 @@ optional parts (local AI, search, email, notifications) nothing leaves the compu
 | `mail.ts` | Fetching one mailbox folder into a queue and handing each email to the local AI. |
 | `push.ts`, `api-push.ts` | Web Push subscriptions, preferences and reminders. |
 | `api-voice.ts` | Voice typing: a short clip goes to the local AI and comes back as text. |
+| `immich.ts`, `api-photos.ts` | The Immich connector (albums, random photos, one preview), and the kitchen display's rolling photos built on it. |
 | `search.ts` | The one place the server calls SearXNG. |
 | `jobs.ts` | Nightly backup, expired-session clean-up, mail sync every 15 minutes, reminders every minute. |
 | `modules.ts`, `sdk.ts` | Loading modules, and the only things a module may import. |
@@ -80,7 +83,7 @@ There are three roles. The server checks the role on every request; the web app 
 |---|---|---|
 | Parent | A password (8 characters or more) | Everything: calendar, chores, rewards, members, settings, the Inbox, the kids' log. |
 | Kid | A 4 to 8 digit PIN, only on a paired device | See the calendar and board, tick their own chores for today, ask for rewards, use lists, use the assistant if parents allow it. |
-| Kitchen display | Started by a parent on that device | A fixed list of requests: read today's plan, tick today's chores, tick and add list items. Everything else is refused. |
+| Kitchen display | Started by a parent on that device | A fixed list of requests: read today's plan, tick today's chores, tick and add list items, show the photos picked for it. Everything else is refused. |
 
 How a request is checked, in order (`app.ts`, then `auth.ts`):
 
@@ -115,8 +118,8 @@ All in `data/hub.db`; the tables are created in `server/db.ts`.
 | Notifications | `push_subs`, `push_prefs`, `push_sent` |
 | Settings | `meta` (key and value) |
 
-The file itself is not encrypted. Two things inside it are, with a key derived from `APP_SECRET`: the mailbox
-password and the private key for notifications. Passwords and PINs are stored only as scrypt hashes; session,
+The file itself is not encrypted. Three things inside it are, with a key derived from `APP_SECRET`: the mailbox
+password, the Immich API key and the private key for notifications. Passwords and PINs are stored only as scrypt hashes; session,
 device and feed tokens are random, and sessions and devices are stored only as hashes.
 
 ## How the assistant answers
@@ -145,7 +148,7 @@ Kids' search, when a parent turns it on, drops every result that is not on the p
 
 | Variable | Default | What it does |
 |---|---|---|
-| `APP_SECRET` | none; required in Docker | 32 characters or more. Protects the saved mailbox password and push keys. |
+| `APP_SECRET` | none; required in Docker | 32 characters or more. Protects the saved mailbox password, Immich key and push keys. |
 | `TZ_NAME` | `America/New_York` | The family's time zone until one is chosen in Settings. |
 | `LAN_URL`, `HTTPS_URL` | empty | The addresses shown under Set up a device. Their names are also accepted by the address check. |
 | `ALLOWED_HOSTS` | empty | Extra names the server answers to, comma-separated, for a private domain of your own. |

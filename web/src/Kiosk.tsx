@@ -6,6 +6,7 @@ import { ChoreList, QuestBar, eventColor, useChores, useEvents, useStars } from 
 import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, useBusy } from './ui';
 import { timeRange } from './lib';
 import { Emoji } from './Emoji';
+import { PhotoFrame, SlideshowSettings } from './Photos';
 
 interface Msg { id: number; authorId: number | null; body: string; pinned: boolean }
 interface ListItem { id: number; text: string; done: boolean }
@@ -190,7 +191,9 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
           </div>
         </section>
 
-        <div>
+        {/* On a narrow screen this column dissolves, so the photos can go first. */}
+        <div className="max-lg:contents">
+          <PhotoFrame className="max-lg:order-first" />
           {stars.data?.quest && <section><SectionTitle>Together</SectionTitle><QuestBar q={stars.data.quest} /></section>}
           {notes.length > 0 && (
             <section>
@@ -243,8 +246,9 @@ export function KioskSettings() {
   return <>
     <SectionTitle>Kitchen display</SectionTitle>
     <div className="card space-y-3 p-4">
-      <p className="text-sm text-muted">Turns this device into a shared, always-on family screen. Nobody is signed in on it. It can show the calendar, chores, lists and pinned notes, but it cannot change the calendar, spend stars or open settings.</p>
+      <p className="text-sm text-muted">Turns this device into a shared, always-on family screen. Nobody is signed in on it. It can show the calendar, chores, lists, pinned notes and photos you choose, but it cannot change the calendar, spend stars or open settings.</p>
       <Toggle label="Let kids tick chores on the kitchen display" on={settings.data.kioskTick} onChange={(v) => void setTick(v)} />
+      <SlideshowSettings />
       <ErrorNote error={error} />
       <Btn kind="primary" busy={busy} onClick={start}><Monitor size={18} /> Use this device as the kitchen display</Btn>
     </div>

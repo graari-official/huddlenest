@@ -929,3 +929,108 @@ test('addresses: names that are not a home address are refused (DNS rebinding)',
   delete process.env.ALLOWED_HOSTS;
   assert.equal((await app.request('http://evil.example.com/api/bootstrap', { headers: { host: 'evil.example.com' } })).status, 421);
 });
+
+test('Immich photos: parents connect it, the kitchen display sees only the picked photos, kids nothing; the key stays put', async () => {
+  const { transport } = await import('../immich.ts');
+  const { getMeta, setMeta } = await import('../db.ts');
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const calls: { url: string; key: string; body: any }[] = [];
+  let version = { major: 4, minor: 0, patch: 1 };
+  let refuse = '';
+  let down = false;
+  let imageType = 'image/webp';
+  const asset = (n: number, more = {}) => ({ id: id(n), type: 'IMAGE', localDateTime: '2021-06-05T10:00:00.000Z', originalFileName: 'secret-name.jpg', exifInfo: { city: 'Secret Town' }, ...more });
+  const real = transport.fetch;
+  transport.fetch = async (url, init) => {
+    calls.push({ url, key: (init.headers as any)['x-api-key'], body: init.body ? JSON.parse(String(init.body)) : undefined });
+    assert.equal(init.redirect, 'error');
+    if (down) throw new Error('down');
+    const path = url.replace('http://192.168.1.20:2283/api', '');
+    if (refuse && path.startsWith(refuse)) return Response.json({ message: 'no' }, { status: 403 });
+    if (path === '/server/version') return Response.json(version);
+    if (path === '/albums') return Response.json([{ id: id(100), albumName: 'Kitchen', assetCount: 2 }]);
+    if (path === '/albums?shared=true') return Response.json([{ id: id(101), albumName: 'From Grandma', assetCount: 5 }]);
+    if (path === '/search/random') return Response.json([asset(1), asset(2, { localDateTime: null }), asset(3, { type: 'VIDEO' }), asset(4, { isTrashed: true })]);
+    if (path === `/assets/${id(1)}/thumbnail?size=preview`) return new Response('picture', { headers: { 'content-type': imageType } });
+    return new Response('', { status: 404 });
+  };
+  const parent = new Client();
+  const tablet = new Client();
+  clearMisses('name:mom');
+  for (const c of [parent, tablet]) assert.equal((await c.call('POST', '/api/login', { name: 'Mom', secret: 'long-enough-pw' })).status, 200);
+  assert.equal((await tablet.call('POST', '/api/kiosk/start')).status, 200);
+  try {
+    // Before it is connected: nothing to show and no calls.
+    assert.deepEqual((await tablet.call('GET', '/api/photos')).json.photos, []);
+    assert.deepEqual((await parent.call('GET', '/api/immich')).json, { url: '', hasKey: false, ok: false });
+    assert.equal((await parent.call('PUT', '/api/settings/photos', { on: true, source: 'all', seconds: 20 })).status, 400);
+    assert.equal(calls.length, 0);
+
+    // Only parents connect it or choose what is shown.
+    for (const who of [kidA, tablet]) {
+      for (const [mth, u, b] of [['GET', '/api/immich'], ['PUT', '/api/immich', { url: 'http://192.168.1.66', key: 'x' }], ['DELETE', '/api/immich'],
+        ['GET', '/api/settings/photos'], ['PUT', '/api/settings/photos', { on: true, source: 'all', seconds: 20 }]] as const) {
+        assert.equal((await who.call(mth, u, b)).status, 403, `${mth} ${u}`);
+      }
+    }
+    for (const url of ['file:///etc/passwd', 'http://user:pw@192.168.1.20', 'nonsense']) assert.equal((await parent.call('PUT', '/api/immich', { url, key: 'k' })).status, 400, url);
+    const saved = (await parent.call('PUT', '/api/immich', { url: ' http://192.168.1.20:2283/api/ ', key: 'test-key' })).json;
+    assert.deepEqual(saved, { url: 'http://192.168.1.20:2283', hasKey: true, ok: true, version: '4.0.1', albums: [{ id: id(100), name: 'Kitchen', count: 2 }] });
+    assert.ok(calls.every((x) => x.key === 'test-key'));
+    assert.ok(!getMeta('immich.key')!.includes('test-key'));
+    // The saved key is never sent to another address.
+    assert.equal((await parent.call('PUT', '/api/immich', { url: 'http://192.168.1.66' })).status, 400);
+    assert.equal((await parent.call('PUT', '/api/immich', { url: 'http://192.168.1.20:2283' })).status, 200);
+
+    // Connecting alone shows nothing: a parent has to choose.
+    assert.deepEqual((await tablet.call('GET', '/api/photos')).json.photos, []);
+    assert.equal((await parent.call('PUT', '/api/settings/photos', { on: true, source: '', seconds: 20 })).status, 400);
+    assert.equal((await parent.call('PUT', '/api/settings/photos', { on: true, source: 'album:../users', seconds: 20 })).status, 400);
+    assert.equal((await parent.call('PUT', '/api/settings/photos', { on: true, source: `album:${id(100)}`, seconds: 30 })).status, 200);
+    calls.length = 0;
+    // Photos only, with the month and nothing else about them.
+    assert.deepEqual((await tablet.call('GET', '/api/photos')).json, { seconds: 30, photos: [{ id: id(1), taken: '2021-06' }, { id: id(2), taken: null }] });
+    assert.deepEqual(calls.at(-1)!.body, { size: 60, filter: { type: { eq: 'IMAGE' }, visibility: { eq: 'timeline' }, albumIds: { any: [id(100)] } } });
+    const asked = calls.length;
+    await tablet.call('GET', '/api/photos');
+    assert.equal(calls.length, asked, 'the batch is reused');
+
+    const pic = await tablet.call('GET', `/api/photos/${id(1)}`);
+    assert.deepEqual([pic.status, pic.json, pic.headers.get('content-type')], [200, 'picture', 'image/webp']);
+    assert.equal((await tablet.call('GET', `/api/photos/${id(9)}`)).status, 404, 'not one of the picked photos');
+    assert.equal(calls.length, asked + 1);
+    assert.equal((await kidA.call('GET', '/api/photos')).status, 403);
+    assert.equal((await kidA.call('GET', `/api/photos/${id(1)}`)).status, 403);
+    assert.equal((await new Client().call('GET', `/api/photos/${id(1)}`)).status, 401);
+    imageType = 'text/html'; // whatever Immich answers, only pictures are passed on
+    assert.equal((await tablet.call('GET', `/api/photos/${id(1)}`)).status, 502);
+
+    // Settings name the permission a key is missing, or say that Immich is off.
+    imageType = 'image/webp';
+    refuse = '/search';
+    assert.match((await parent.call('GET', '/api/immich')).json.error, /asset\.read/);
+    refuse = '/assets';
+    assert.match((await parent.call('GET', '/api/immich')).json.error, /asset\.view/);
+    refuse = '';
+    down = true;
+    assert.match((await parent.call('GET', '/api/immich')).json.error, /Could not reach/);
+    assert.equal((await tablet.call('GET', '/api/photos')).json.photos.length, 2, 'the photos already picked stay');
+    down = false;
+
+    // Older versions are asked in their own way.
+    version = { major: 2, minor: 5, patch: 0 };
+    assert.deepEqual((await parent.call('GET', '/api/immich')).json.albums.map((a: any) => a.name), ['From Grandma', 'Kitchen']);
+    await parent.call('PUT', '/api/settings/photos', { on: true, source: 'favorites', seconds: 20 });
+    assert.equal((await tablet.call('GET', `/api/photos/${id(1)}`)).status, 404, 'a new choice drops the old photos');
+    await tablet.call('GET', '/api/photos');
+    assert.deepEqual(calls.at(-1)!.body, { size: 60, type: 'IMAGE', visibility: 'timeline', isFavorite: true });
+
+    // Disconnecting deletes the key and empties the display.
+    assert.equal((await parent.call('DELETE', '/api/immich')).status, 200);
+    assert.equal(getMeta('immich.key'), undefined);
+    assert.deepEqual((await tablet.call('GET', '/api/photos')).json.photos, []);
+  } finally {
+    transport.fetch = real;
+    setMeta('photos.on', null);
+  }
+});

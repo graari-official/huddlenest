@@ -9,6 +9,7 @@ Every release says whether it changes the database. After such an update, the on
 **Database changes:** none.
 
 - **Name your assistant:** a parent can give the AI helper a name in More → AI management. It shows on the Ask page, the assistant answers to it, and "Hey Sunny, add milk to groceries" works.
+- **Photos on the kitchen display:** connect your own [Immich](https://immich.app) server in Settings, pick an album, and its photos roll by next to today's plan. See [Photos from Immich](docs/guide.md#photos-from-immich-optional).
 
 ## 1.0.0
 
