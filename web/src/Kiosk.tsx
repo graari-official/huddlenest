@@ -5,6 +5,7 @@ import { type Occ, addDays, api, covers, fmt, nowIn, useApp } from './lib';
 import { ChoreList, QuestBar, eventColor, useChores, useEvents, useStars } from './shared';
 import { Avatar, AvatarStack, Btn, ErrorNote, Sheet, SectionTitle, Toggle, cx, useBusy } from './ui';
 import { timeRange } from './lib';
+import { KioskLearning } from './Learn';
 import { Emoji } from './Emoji';
 import { AddItem, ItemButton, KioskLists, KioskNav, KioskWeek, useKioskView, useLists, useTickItem } from './KioskViews';
 
@@ -150,6 +151,7 @@ export function Kiosk({ canTick }: { canTick: boolean }) {
               <ul className="space-y-1">{tomorrows.map((o) => <KioskEvent key={`${o.id}-${o.occDate}`} o={o} phase="later" />)}</ul>
             ) : <p className="px-3 py-4 text-center text-lg text-muted">Nothing planned yet.</p>}
           </div>
+          <KioskLearning />
         </section>
 
         <section aria-label="Chores">

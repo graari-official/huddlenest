@@ -12,6 +12,7 @@ Every release says whether it changes the database. After such an update, the on
 - **Backups fixed:** your own copies in the backups folder, such as `hub-pre-update.db`, no longer count toward the 21 nightly backups kept. Before, they could push out all but the newest one, and the clean-up could delete them too.
 - **Week and Lists on the kitchen display:** see the next seven days, and add to or tick off any list. The home page also has a box for adding groceries.
 - **Kitchen display errors:** when a tap can't be saved, the display now says so.
+- **Facts on the kitchen display:** the day's science fact, history fact and word now take turns on the kitchen display too.
 
 ## 1.0.0
 
